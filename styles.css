@@ -4,54 +4,67 @@
   Structure:
     1. Theme tokens (CSS custom properties for light + dark)
     2. Base / reset
-    3. Grid layout (desktop + tablet + mobile breakpoints)
-    4. Tile base styles (shared by every .tile)
-    5. Per-tile overrides (hero, social, email, pm, airbnb, flipping, ecommerce, theme)
+    3. Grid layout (desktop / tablet / mobile)
+    4. Tile base (shared by every .tile)
+    5. Per-tile styles (hero, social, email, image tiles, about, CTAs, stack, theme)
     6. Component styles (social icons, email button, theme toggle)
 
-  Theming approach:
-    Colors are declared as CSS custom properties on :root for light mode,
-    and overridden inside [data-theme="dark"] for dark mode. The <html>
-    element gets data-theme set by the inline bootstrap in index.html, and
-    toggled by theme.js. This gives us zero-flash theme switching with no
-    repaint flash on load.
+  Theming:
+    Colors live in :root custom properties for light mode and get
+    overridden inside [data-theme="dark"]. The inline bootstrap in
+    index.html sets data-theme before paint (no FOUC). theme.js toggles it.
 
-    DARK MODE COLORS ARE PLACEHOLDERS — the user will supply the final
-    palette drawn from the reference image. The current values are a
-    plausible-looking "warm charcoal" scheme so the structure is visible.
+    DARK PALETTE IS A PLACEHOLDER — the user will refine with colors
+    pulled from the reference image. The current values are a plausible
+    warm-charcoal scheme so the structure reads.
+
+  Layout (desktop):
+    4 columns × 4 rows. Mapped with grid-template-areas so the structure
+    is readable right here in the CSS without cross-referencing the HTML.
+
+        ┌───── hero 2x1 ─────┬─ social ─┬─ email ──┐
+        │                    │          │          │
+        ├─ airbnb ─┬─── about 2x1 ─────┬──── tall ─┤
+        │          │                   │           │
+        ├─ flip ───┼── ecom ─┬── pm ───┤   (cont.) │
+        │          │         │         │           │
+        ├─── wide-cta 2x1 ───┬─ stack ─┬─ theme ───┤
+        └────────────────────┴─────────┴───────────┘
 */
 
 /* ---------- 1. Theme tokens ---------- */
 
 :root {
-  /* Light mode — cream palette matching the original landing page. */
-  --bg: #f9f8f7;              /* Page background */
-  --tile-bg: #f1efec;         /* Tile background — slightly darker than page so tiles pop */
-  --tile-bg-hover: #ebe8e4;   /* Subtle hover for interactive tiles */
-  --tile-border: rgba(0, 0, 0, 0.04); /* Barely-visible border adds definition */
-  --text: #111;               /* Primary text */
-  --text-muted: #6b6b6b;      /* Small labels, descriptions */
-  --accent: #111;             /* Arrows, icons */
+  /* Light mode — cream palette (matches original landing page). */
+  --bg: #f9f8f7;
+  --tile-bg: #f1efec;
+  --tile-bg-hover: #ebe8e4;
+  /*
+    Image placeholder tone: a single flat cream shade, slightly darker
+    than tile-bg, so empty "photo goes here" slots read as intentional
+    without pulling the eye with color. No gradients — gradients looked
+    like decoration in the first pass.
+  */
+  --image-placeholder: #e3dfd9;
+  --tile-border: rgba(0, 0, 0, 0.04);
+  --text: #111;
+  --text-muted: #6b6b6b;
+  --accent: #111;
 
-  /* Media-tile placeholder gradient — warm tone so the airbnb tile reads
-     as intentional while the real photo is TBD. */
-  --placeholder-airbnb: linear-gradient(135deg, #e8d7c3, #d4b798);
-
-  --radius: 24px;             /* Rounded corner for tiles — matches reference */
-  --gap: 16px;                /* Space between tiles */
+  --radius: 24px;
+  --gap: 16px;
 }
 
 [data-theme="dark"] {
-  /* PLACEHOLDER dark palette — user will refine. */
+  /* PLACEHOLDER dark palette — user will swap for the real values. */
   --bg: #0f0f0f;
   --tile-bg: #1a1a1a;
   --tile-bg-hover: #222;
+  --image-placeholder: #262626;
   --tile-border: rgba(255, 255, 255, 0.06);
   --text: #f1efec;
   --text-muted: #999;
   --accent: #f1efec;
-
-  --placeholder-airbnb: linear-gradient(135deg, #3d2f24, #5a4432);
 }
 
 /* ---------- 2. Base / reset ---------- */
@@ -78,7 +91,6 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  /* Smooth the theme switch so it doesn't look like a hard flash. */
   transition: background 0.3s ease, color 0.3s ease;
   min-height: 100vh;
 }
@@ -87,56 +99,61 @@ body {
 
 .bento {
   /*
-    Desktop grid: 4 columns × 3 rows.
-    grid-template-areas names each cell; the .tile--* rules below assign
-    each tile to its named area. This is the most readable way to express
-    a bento layout — the layout is visible right here in the CSS.
+    Desktop grid: 4 columns × 4 rows.
+    Rows have a minimum height so tiles stay chunky; they can grow if
+    their content needs it (long About copy, big headings).
   */
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  /* Rows auto-size, but we set a minimum so small tiles stay chunky. */
-  grid-auto-rows: minmax(190px, auto);
+  grid-auto-rows: minmax(170px, auto);
   grid-template-areas:
-    "hero hero social email"
-    "hero hero pm theme"
-    "airbnb airbnb flipping ecommerce";
+    "hero      hero      social    email"
+    "airbnbimg about     about     tallcta"
+    "flipimg   ecomimg   pm        tallcta"
+    "wcta      wcta      stack     theme";
   gap: var(--gap);
   padding: var(--gap);
   max-width: 1280px;
   margin: 0 auto;
 }
 
-/* Area assignments — one per tile. */
+/* Area assignments — one per tile, matches the HTML order (ish). */
 .tile--hero      { grid-area: hero; }
 .tile--social    { grid-area: social; }
 .tile--email     { grid-area: email; }
+.tile--airbnb    { grid-area: airbnbimg; }
+.tile--about     { grid-area: about; }
+.tile--tall-cta  { grid-area: tallcta; }
+.tile--flipping  { grid-area: flipimg; }
+.tile--ecommerce { grid-area: ecomimg; }
 .tile--pm        { grid-area: pm; }
+.tile--wide-cta  { grid-area: wcta; }
+.tile--stack     { grid-area: stack; }
 .tile--theme     { grid-area: theme; }
-.tile--airbnb    { grid-area: airbnb; }
-.tile--flipping  { grid-area: flipping; }
-.tile--ecommerce { grid-area: ecommerce; }
 
 /*
-  Tablet (≤1024px): collapse to 2 columns. Hero stays wide, other tiles
-  reflow into pairs. This keeps the bento feel but prevents tiles from
-  becoming uselessly narrow.
+  Tablet (≤1024px): collapse to 2 columns. Hero, About, Tall-CTA,
+  Wide-CTA stay full-width (2 cols). Image tiles pair up. More rows
+  overall, but each pair reads naturally.
 */
 @media (max-width: 1024px) {
   .bento {
     grid-template-columns: repeat(2, 1fr);
     grid-template-areas:
-      "hero hero"
-      "social email"
-      "pm theme"
-      "airbnb airbnb"
-      "flipping ecommerce";
+      "hero      hero"
+      "social    email"
+      "airbnbimg flipimg"
+      "ecomimg   pm"
+      "about     about"
+      "tallcta   tallcta"
+      "wcta      wcta"
+      "stack     theme";
   }
 }
 
 /*
-  Mobile (≤640px): single column stack. Every tile is full-width.
-  We drop grid-template-areas and let tiles fall into a 1-col grid
-  in source order.
+  Mobile (≤640px): single column. Drop grid-template-areas and let tiles
+  fall into a 1-col grid in source order.
 */
 @media (max-width: 640px) {
   .bento {
@@ -147,11 +164,15 @@ body {
   .tile--hero,
   .tile--social,
   .tile--email,
-  .tile--pm,
-  .tile--theme,
   .tile--airbnb,
+  .tile--about,
+  .tile--tall-cta,
   .tile--flipping,
-  .tile--ecommerce {
+  .tile--ecommerce,
+  .tile--pm,
+  .tile--wide-cta,
+  .tile--stack,
+  .tile--theme {
     grid-area: auto;
   }
 }
@@ -160,10 +181,10 @@ body {
 
 .tile {
   /*
-    Each tile is a self-contained block. Position:relative lets child
-    .tile__arrow glyphs absolute-position to the corner. overflow:hidden
-    clips any inner media (hero photo, airbnb gradient) to the rounded
-    corner. min-height prevents tiny 1×1 tiles from pancaking.
+    Every tile is a self-contained block. position:relative lets child
+    arrows absolute-position to the corner. overflow:hidden clips media
+    to the rounded corner. flex column with justify-end puts headings at
+    the bottom by default (reference pattern).
   */
   position: relative;
   background: var(--tile-bg);
@@ -173,32 +194,27 @@ body {
   color: inherit;
   text-decoration: none;
   overflow: hidden;
-  min-height: 190px;
+  min-height: 170px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end; /* heading/body sit at bottom by default */
+  justify-content: flex-end;
   gap: 6px;
-  /* Transition background + transform for the hover lift effect below. */
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
-/*
-  Interactive tiles (anchors and buttons) get a subtle hover lift.
-  :where() keeps specificity low so per-tile overrides win easily.
-*/
+/* Interactive tiles (a/button) get a subtle hover lift. */
 :where(a.tile, button.tile):hover {
   background: var(--tile-bg-hover);
   transform: translateY(-2px);
   cursor: pointer;
 }
 
-/* Keyboard focus ring — matches the brand's cream/dark and stays WCAG-visible. */
 .tile:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 3px;
 }
 
-/* Small uppercase labels at the top of each content tile. */
+/* Small uppercase labels at the top (or top of content block) of each tile. */
 .tile__label {
   margin: 0;
   font-size: 11px;
@@ -208,7 +224,7 @@ body {
   color: var(--text-muted);
 }
 
-/* The bold "headline" line — e.g. "Product Management". */
+/* The bold heading line. Three size variants — default, small, large. */
 .tile__heading {
   margin: 0;
   font-size: 22px;
@@ -216,8 +232,16 @@ body {
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
+.tile__heading--small {
+  font-size: 18px;
+}
+.tile__heading--large {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
 
-/* The small body text under the heading. */
+/* Default body copy. */
 .tile__body {
   margin: 0;
   font-size: 14px;
@@ -225,7 +249,7 @@ body {
   color: var(--text-muted);
 }
 
-/* Arrow icon pinned to the bottom-right of linked tiles. */
+/* Arrow glyph pinned bottom-right of linked tiles. */
 .tile__arrow {
   position: absolute;
   right: 20px;
@@ -235,12 +259,12 @@ body {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.04);
+  background: rgba(0, 0, 0, 0.05);
   color: var(--accent);
   transition: background 0.2s ease, transform 0.2s ease;
 }
 [data-theme="dark"] .tile__arrow {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.08);
 }
 .tile__arrow svg {
   width: 14px;
@@ -252,72 +276,64 @@ body {
 
 /* ---------- 5. Per-tile styles ---------- */
 
-/* --- HERO --- */
+/* --- HERO ---
+   Shorter than the first pass (1 row tall, not 2). Row still tall-ish
+   because grid-auto-rows minmax(170px) applies per row, and the hero
+   contains the big Devina Garden name which needs vertical room. */
 .tile--hero {
-  /*
-    Flex row on desktop: photo on the left, text on the right.
-    Tall tile — min-height is bumped so the big Devina Garden name has room.
-  */
   flex-direction: row;
   align-items: center;
   gap: 32px;
-  padding: 40px;
+  padding: 36px;
   justify-content: flex-start;
-  min-height: 400px;
+  min-height: 240px;
 }
 .hero__photo {
-  /*
-    Max-width prevents the photo from dominating on huge viewports.
-    aspect-ratio keeps the rounded portrait shape consistent.
-  */
   width: 40%;
-  max-width: 260px;
+  max-width: 200px;
   height: auto;
   flex-shrink: 0;
 }
 .hero__text {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 .hero__greeting {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
   color: var(--text-muted);
   font-weight: 500;
 }
 .hero__name {
   margin: 0;
-  /*
-    Devina Garden is a display font — use it for the name only.
-    Line-height 0.85 pulls the two lines together tightly, matching
-    the original site's look.
-  */
+  /* Devina Garden display font for the name only; tight line-height so the
+     two lines sit close like the original landing page. */
   font-family: "Devina Garden", -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 400;
-  font-size: clamp(56px, 7vw, 96px);
+  font-size: clamp(48px, 6vw, 78px);
   line-height: 0.85;
   color: var(--text);
 }
 .hero__tagline {
-  margin: 8px 0 0;
-  font-size: 15px;
+  margin: 6px 0 0;
+  font-size: 14px;
   color: var(--text-muted);
   line-height: 1.5;
-  max-width: 32ch; /* keeps the line short so it feels like copy, not prose */
+  max-width: 36ch;
 }
 
-/* Hero goes vertical (photo above text) on narrow screens. */
+/* On narrow screens the hero stacks (photo above text, centered). */
 @media (max-width: 640px) {
   .tile--hero {
     flex-direction: column;
     text-align: center;
-    padding: 32px 24px;
+    padding: 28px 20px;
     min-height: auto;
   }
   .hero__photo {
-    width: 60%;
-    max-width: 220px;
+    width: 55%;
+    max-width: 180px;
   }
   .hero__tagline {
     max-width: none;
@@ -329,10 +345,7 @@ body {
   justify-content: space-between; /* label at top, icon grid at bottom */
 }
 .social-grid {
-  /*
-    2×2 grid of icon buttons. gap matches the overall bento gap for visual
-    rhythm. Each icon cell is square via aspect-ratio.
-  */
+  /* 2×2 icon grid. */
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
@@ -362,15 +375,10 @@ body {
   height: 20px;
 }
 
-/* --- EMAIL --- */
+/* --- EMAIL COPY (compact 1×1) --- */
 .tile--email {
-  /*
-    Button reset — we use the <button> element for keyboard accessibility,
-    but want it to look like any other tile. Reset default button chrome.
-  */
   justify-content: space-between;
   text-align: left;
-  border: 1px solid var(--tile-border);
   font-family: inherit;
   font-size: inherit;
   cursor: pointer;
@@ -379,30 +387,24 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 .email-copy__text {
-  /*
-    Email strings can overflow narrow tiles — allow wrapping across the
-    "@" on tiny viewports rather than overflowing the tile.
-  */
-  font-size: 14px;
+  /* Email can overflow narrow tiles — allow wrapping rather than clipping. */
+  font-size: 13px;
   font-weight: 500;
   word-break: break-all;
   line-height: 1.3;
 }
 .email-copy__icon {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   color: var(--text-muted);
   flex-shrink: 0;
 }
 .email-copy__status {
-  /*
-    "Copied!" confirmation. Hidden by default (opacity 0) and faded in
-    via a class toggle from theme.js. position:absolute keeps the tile
-    from reflowing when the message appears.
-  */
+  /* "Copied!" confirmation — absolute so it doesn't reflow the tile.
+     theme.js toggles .is-visible for ~1.6s. */
   position: absolute;
   left: 24px;
   bottom: 24px;
@@ -419,74 +421,101 @@ body {
   transform: translateY(0);
 }
 
-/* --- AIRBNB (media tile) --- */
-.tile--airbnb {
-  /*
-    Image on left (via ::before or dedicated .tile__media), content on right.
-    Media width is 45% to give the photo room while leaving space for text.
-  */
-  flex-direction: row;
-  align-items: stretch;
-  padding: 0; /* content pads itself; media is flush to edges */
+/* --- IMAGE TILES (airbnb / flipping / ecommerce) ---
+   Shared pattern: big flat-cream image slot with a small label + heading
+   overlay at the bottom. When a real photo lands, replace .tile__image-frame
+   background with `background-image: url('...')` or add an <img> inside. */
+.tile--image {
+  padding: 0;
   overflow: hidden;
+  min-height: 170px;
 }
-.tile__media {
-  flex: 0 0 45%;
-  min-height: 100%;
+.tile__image-frame {
+  /*
+    Fills the tile. Flat image-placeholder color (no gradient, no accent)
+    so empty tiles read as "photo pending" without visual noise.
+  */
+  position: absolute;
+  inset: 0;
+  background: var(--image-placeholder);
 }
-.tile__media--airbnb {
-  background: var(--placeholder-airbnb);
-}
-.tile--airbnb .tile__content {
-  flex: 1;
-  padding: 24px;
+.tile__image-overlay {
+  /*
+    Sits above the image frame. Positioned at the bottom-left so the
+    label + heading pattern matches the other tiles. z-index puts it
+    above the frame; padding keeps it inside the rounded corners.
+  */
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: 6px;
+  gap: 4px;
 }
 
-/* On mobile the media stacks above the content. */
-@media (max-width: 640px) {
-  .tile--airbnb {
-    flex-direction: column;
-  }
-  .tile__media {
-    flex: 0 0 180px;
-    width: 100%;
-  }
+/* --- ABOUT (wide text) --- */
+.tile--about {
+  justify-content: space-between;
+}
+.tile__about-body {
+  /*
+    Larger body copy for the longer-form bio. max-width keeps the line
+    length readable even in the 2-col wide tile.
+  */
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text);
+  max-width: 48ch;
+  font-weight: 400;
 }
 
-/* --- FLIPPING / ECOMMERCE ---
-   Currently use the plain base .tile styling. Rules kept as empty blocks
-   with selectors ready for future per-tile customization (real photos,
-   hover effects, etc.) without hunting through the file. */
-.tile--flipping { /* intentionally blank for now */ }
-.tile--ecommerce { /* intentionally blank for now */ }
+/* --- TALL CTA (1 col × 2 rows) --- */
+.tile--tall-cta {
+  /*
+    Vertical feature tile. Label pinned near top, big heading mid-tile,
+    arrow bottom-right. Padding more generous than 1×1 tiles because the
+    extra height needs breathing room.
+  */
+  justify-content: flex-start;
+  padding: 28px;
+  gap: 16px;
+}
+.tile--tall-cta .tile__heading--large {
+  margin-top: 4px;
+}
+
+/* --- WIDE CTA (2×1) --- */
+.tile--wide-cta {
+  /*
+    Horizontal feature tile. Mirrors the tall-cta in weight but spans
+    horizontally at the bottom of the grid.
+  */
+  padding: 28px;
+  gap: 10px;
+}
+
+/* --- STACK / NOW tile --- */
+.tile--stack {
+  /* Non-interactive tile — small info blurb, no arrow. */
+  justify-content: space-between;
+}
 
 /* --- THEME TOGGLE --- */
 .tile--theme {
-  /*
-    Icon-only button. Center the icon, remove padding bias.
-    Button element inherits .tile base, so we just restyle the inside.
-  */
   justify-content: center;
   align-items: center;
   padding: 24px;
-  border: 1px solid var(--tile-border);
   font-family: inherit;
   cursor: pointer;
-  min-height: 190px;
 }
 .theme-toggle__icon {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   color: var(--text);
 }
-/*
-  Show sun in dark mode (click to go light), moon in light mode (click to go dark).
-  Default: light mode → show moon.
-*/
+/* Light mode shows moon (click to go dark); dark mode shows sun. */
 .theme-toggle__icon--sun { display: none; }
 .theme-toggle__icon--moon { display: block; }
 [data-theme="dark"] .theme-toggle__icon--sun { display: block; }
