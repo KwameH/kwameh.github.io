@@ -1,18 +1,257 @@
+<!--
+  index.html — Personal site landing page for Kwame Henderson.
+
+  Layout model: a single-page "bento box" grid built from independent tiles.
+  Each <article>/<a>/<button> with class .tile is one cell in the grid.
+  CSS Grid (template-areas in styles.css) controls which tile sits where
+  at each viewport width. Keeping tiles as standalone elements means we can
+  reorder/re-skin them without touching their internal markup.
+
+  Content tiles currently contain placeholder text — swap the hrefs, labels,
+  and descriptions for real values as each section is ready. Image tiles
+  (airbnb/flipping/ecommerce) use CSS-only gradient placeholders for now so
+  the layout reads as complete without actual photography in place.
+
+  Interactivity lives in theme.js (dark-mode toggle + copy-email button).
+-->
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kwame Henderson</title>
+    <meta
+      name="description"
+      content="Kwame Henderson — product manager, short-term rental host, and small-business builder."
+    />
+
+    <!-- Favicons: derived from me.png (apple-touch-icon is for iOS Home Screen bookmarks). -->
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
     <link rel="stylesheet" href="styles.css" />
+
+    <!--
+      Inline theme bootstrap: runs before <body> paints to set the data-theme
+      attribute, preventing a light-mode "flash" when the user has saved dark
+      mode. Keep this inline (not in theme.js) because external scripts load
+      after the first paint on slow connections.
+    -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)"
+        ).matches;
+        // Explicit saved choice wins over the OS preference.
+        var theme = saved || (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
   </head>
+
   <body>
-    <main>
-      <img src="me.png" alt="Kwame Henderson" />
-      <h1>Kwame<br />Henderson</h1>
+    <main class="bento" aria-label="Kwame Henderson's personal site">
+      <!--
+        HERO tile
+        The visual anchor. Takes a 2×2 block on desktop. Pairs the landing
+        photo with name + short intro. The grid-area is "hero" (see CSS).
+      -->
+      <article class="tile tile--hero">
+        <img
+          class="hero__photo"
+          src="me.png"
+          alt="Portrait of Kwame Henderson holding an ice cream cone"
+        />
+        <div class="hero__text">
+          <p class="hero__greeting">Hi, I'm</p>
+          <h1 class="hero__name">Kwame<br />Henderson</h1>
+          <p class="hero__tagline">
+            Product manager by day. Short-term rental host, flipper, and shop
+            owner by night.
+          </p>
+        </div>
+      </article>
+
+      <!--
+        SOCIAL tile
+        Compact grid of outbound social links. Icons are inline SVGs so they
+        inherit color from CSS (via `currentColor`) and respond to dark mode
+        without needing separate assets. Replace href="#" placeholders with
+        your real profile URLs.
+      -->
+      <section class="tile tile--social" aria-label="Elsewhere on the web">
+        <p class="tile__label">Elsewhere</p>
+        <div class="social-grid">
+          <a
+            class="social-link"
+            href="https://github.com/KwameH"
+            aria-label="GitHub"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.38 7.86 10.9.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 015.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.28 5.68.41.35.77 1.05.77 2.12v3.14c0 .31.21.68.8.56A11.5 11.5 0 0023.5 12C23.5 5.73 18.27.5 12 .5z"
+              />
+            </svg>
+          </a>
+          <a class="social-link" href="#" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.44a2.06 2.06 0 110-4.12 2.06 2.06 0 010 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.8 0 0 .78 0 1.74v20.52C0 23.22.79 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.74V1.74C24 .78 23.2 0 22.22 0z"
+              />
+            </svg>
+          </a>
+          <a class="social-link" href="#" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 01-1.38-.9 3.7 3.7 0 01-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.9 5.9 0 00-2.13 1.38A5.9 5.9 0 00.63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.9.3.78.72 1.45 1.38 2.13.68.66 1.35 1.08 2.13 1.38.76.3 1.63.5 2.9.56 1.28.06 1.69.07 4.96.07s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.9-.56a5.9 5.9 0 002.13-1.38 5.9 5.9 0 001.38-2.13c.3-.76.5-1.63.56-2.9.06-1.28.07-1.69.07-4.96s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.9a5.9 5.9 0 00-1.38-2.13A5.9 5.9 0 0019.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0zm0 5.84A6.16 6.16 0 1012 18.16 6.16 6.16 0 0012 5.84zm0 10.16a4 4 0 110-8 4 4 0 010 8zm6.4-11.85a1.44 1.44 0 100 2.88 1.44 1.44 0 000-2.88z"
+              />
+            </svg>
+          </a>
+          <a class="social-link" href="#" aria-label="X (Twitter)">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+              />
+            </svg>
+          </a>
+        </div>
+      </section>
+
+      <!--
+        EMAIL tile
+        Button that copies the email to clipboard when clicked. theme.js wires
+        up the click handler. The data-email attribute is the source of truth —
+        the visible text and the copied value both read from it.
+      -->
+      <button
+        class="tile tile--email email-copy"
+        data-email="hello@kwamehenderson.com"
+        type="button"
+        aria-label="Copy email address"
+      >
+        <p class="tile__label">Get in touch</p>
+        <div class="email-copy__body">
+          <span class="email-copy__text">hello@kwamehenderson.com</span>
+          <!-- Clipboard icon — hidden-from-AT because the button already has a label. -->
+          <svg
+            class="email-copy__icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="9" y="9" width="11" height="11" rx="2" />
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+          </svg>
+        </div>
+        <!--
+          The aria-live region announces "Copied!" to screen readers when the
+          button fires. Visually it appears briefly then fades (theme.js).
+        -->
+        <span class="email-copy__status" aria-live="polite"></span>
+      </button>
+
+      <!--
+        PRODUCT MANAGEMENT tile
+        Clickable card linking to a bio/work page (TBD). Pattern repeated for
+        the four business tiles below: small uppercase label, bold heading,
+        short description, arrow glyph in the corner.
+      -->
+      <a class="tile tile--pm" href="#">
+        <p class="tile__label">Day job</p>
+        <p class="tile__heading">Product Management</p>
+        <p class="tile__body">Shipping digital products across fintech & travel.</p>
+        <span class="tile__arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+      </a>
+
+      <!--
+        THEME toggle tile
+        Small square button. Icon swaps (sun ↔ moon) based on current theme,
+        handled via CSS using the html[data-theme] attribute selector.
+      -->
+      <button
+        class="tile tile--theme theme-toggle"
+        type="button"
+        aria-label="Toggle dark mode"
+      >
+        <!-- Both icons sit in the DOM; CSS shows one and hides the other. -->
+        <svg
+          class="theme-toggle__icon theme-toggle__icon--sun"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+        <svg
+          class="theme-toggle__icon theme-toggle__icon--moon"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+        </svg>
+      </button>
+
+      <!--
+        AIRBNB tile
+        2-column wide. Placeholder image area on the left half (via CSS
+        gradient), content on the right. Replace background-image in CSS
+        with an actual property photo when ready.
+      -->
+      <a class="tile tile--airbnb" href="#">
+        <div class="tile__media tile__media--airbnb" aria-hidden="true"></div>
+        <div class="tile__content">
+          <p class="tile__label">Hosting</p>
+          <p class="tile__heading">Airbnb</p>
+          <p class="tile__body">Short-term rental, hosted since 2024.</p>
+        </div>
+        <span class="tile__arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+      </a>
+
+      <!-- FLIPPING tile — 1×1 square with just label + heading. -->
+      <a class="tile tile--flipping" href="#">
+        <p class="tile__label">Side hustle</p>
+        <p class="tile__heading">Flipping</p>
+        <p class="tile__body">Furniture, electronics, oddities.</p>
+        <span class="tile__arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+      </a>
+
+      <!-- ECOMMERCE tile — 1×1 square. -->
+      <a class="tile tile--ecommerce" href="#">
+        <p class="tile__label">Shop</p>
+        <p class="tile__heading">My store</p>
+        <p class="tile__body">Curated goods, online only.</p>
+        <span class="tile__arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+      </a>
     </main>
+
+    <script src="theme.js"></script>
   </body>
 </html>
