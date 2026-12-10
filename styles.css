@@ -33,10 +33,9 @@
   --text-muted: #6b6b6b;      /* Small labels, descriptions */
   --accent: #111;             /* Arrows, icons */
 
-  /* Media-tile placeholder gradients — warm tones so missing images still look intentional. */
+  /* Media-tile placeholder gradient — warm tone so the airbnb tile reads
+     as intentional while the real photo is TBD. */
   --placeholder-airbnb: linear-gradient(135deg, #e8d7c3, #d4b798);
-  --placeholder-flipping: linear-gradient(135deg, #d9e2d4, #b8c8ad);
-  --placeholder-ecommerce: linear-gradient(135deg, #e2d4de, #c5a8ba);
 
   --radius: 24px;             /* Rounded corner for tiles — matches reference */
   --gap: 16px;                /* Space between tiles */
@@ -53,8 +52,6 @@
   --accent: #f1efec;
 
   --placeholder-airbnb: linear-gradient(135deg, #3d2f24, #5a4432);
-  --placeholder-flipping: linear-gradient(135deg, #2a352a, #3d4d3a);
-  --placeholder-ecommerce: linear-gradient(135deg, #332a30, #4a3a44);
 }
 
 /* ---------- 2. Base / reset ---------- */
@@ -460,29 +457,12 @@ body {
   }
 }
 
-/* --- FLIPPING / ECOMMERCE --- */
-/* These two currently share the base .tile layout and only differ by a
-   subtle accent stripe on top. Pulled into their own rules for easy
-   future customization (e.g. real photography). */
-.tile--flipping::before,
-.tile--ecommerce::before {
-  /*
-    Thin color accent at the top of the tile — hints at the "image goes
-    here" placeholder tone without taking over the tile.
-  */
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 6px;
-}
-.tile--flipping::before {
-  background: var(--placeholder-flipping);
-}
-.tile--ecommerce::before {
-  background: var(--placeholder-ecommerce);
-}
+/* --- FLIPPING / ECOMMERCE ---
+   Currently use the plain base .tile styling. Rules kept as empty blocks
+   with selectors ready for future per-tile customization (real photos,
+   hover effects, etc.) without hunting through the file. */
+.tile--flipping { /* intentionally blank for now */ }
+.tile--ecommerce { /* intentionally blank for now */ }
 
 /* --- THEME TOGGLE --- */
 .tile--theme {
