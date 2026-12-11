@@ -94,41 +94,94 @@
   }
 
   // ---------- Airbnb photo carousel ----------
-  // 3 photos, autoplay 2s each. Clicking any dot pauses autoplay for the
-  // rest of the page's lifetime (a refresh starts it again). Transitions
-  // are CSS-driven — JS only updates transform + which dot is active.
+  // 3 photos. Autoplay advances every 5s (left-to-right swipe: track
+  // slides LEFT, next image enters from the RIGHT). Transitions ALWAYS
+  // move in this direction — even when the user clicks a dot that
+  // represents a "backward" slide, we continue swiping forward through
+  // a cloned copy of the earlier slide, then silently snap back after
+  // the transition completes. Users never see a right-to-left reverse.
+  //
+  // Clone trick:
+  //   Track starts as [0, 1, 2]. On init we clone each slide and append,
+  //   so the track becomes [0, 1, 2, 0', 1', 2']. We track `position`
+  //   (0..5). When position >= slideCount after a transition, we jump
+  //   back by slideCount with the transition disabled — invisible to
+  //   the user, and the logical slide (position % slideCount) stays the
+  //   same. Clicking a dot that's "earlier" simply targets
+  //   (targetLogical + slideCount), which is a cloned slide further to
+  //   the right of the current one.
+  //
+  // Clicking any dot stops autoplay for the rest of the page's lifetime
+  // (a refresh starts it again). Autoplay-driven wraparounds still use
+  // the same clone trick.
   var carousel = document.querySelector(".carousel");
   if (carousel) {
     var track = carousel.querySelector(".carousel__track");
     var dots = carousel.querySelectorAll(".carousel__dot");
     var slideCount = dots.length;
+    var AUTOPLAY_MS = 5000;
 
-    // Shared state: which slide we're on, and the interval id (null when
-    // autoplay has been stopped or never started).
-    var currentIndex = 0;
+    // Clone every original slide and append, so the track holds 2x the
+    // slides. Clones are purely for the forward-only visual trick; dot
+    // logic treats them as copies of the matching original.
+    var originals = track.querySelectorAll(".carousel__slide");
+    for (var ci = 0; ci < originals.length; ci++) {
+      var clone = originals[ci].cloneNode(true);
+      clone.setAttribute("aria-hidden", "true");
+      track.appendChild(clone);
+    }
+
+    // position = raw index in the extended track (0..slideCount*2-1).
+    // logical slide = position % slideCount; that's what the active dot
+    // reflects.
+    var position = 0;
     var autoplayId = null;
-    var AUTOPLAY_MS = 2000;
 
-    // goToSlide: single source of truth for "show this slide". Updates
-    // the translateX on the track AND the active-dot class so the two
-    // stay in sync. Also clamps/wraps the index just in case.
-    function goToSlide(index) {
-      currentIndex = ((index % slideCount) + slideCount) % slideCount;
-      track.style.transform = "translateX(-" + currentIndex * 100 + "%)";
+    // setPosition: single source of truth. `animate: false` snaps with
+    // no transition (used ONLY for the silent clone-to-original reset).
+    // Setting transition to 'none' needs a forced reflow before the
+    // next animated change; otherwise the browser batches the two style
+    // updates and the "next" transition doesn't fire.
+    function setPosition(newPos, animate) {
+      position = newPos;
+      if (animate) {
+        track.style.transition = ""; // fall back to the CSS default
+      } else {
+        track.style.transition = "none";
+      }
+      track.style.transform = "translateX(-" + position * 100 + "%)";
+      if (!animate) {
+        // Flushes the transition:none + transform in one shot so the
+        // next animated setPosition observes transition:'' cleanly.
+        void track.offsetWidth;
+      }
+      // Dot highlight tracks the LOGICAL slide (mod slideCount).
+      var logical = position % slideCount;
       for (var i = 0; i < dots.length; i++) {
-        dots[i].classList.toggle("is-active", i === currentIndex);
+        dots[i].classList.toggle("is-active", i === logical);
       }
     }
 
-    // nextSlide: used by the autoplay interval; wraps around to 0 after
-    // the last slide.
+    // After any animated transition, if we landed on a cloned slide,
+    // snap back to its original twin with no animation. Listener is
+    // attached once; it's a no-op when position is already in range.
+    track.addEventListener("transitionend", function (e) {
+      // Only react to our transform transition — the dots animate
+      // background/scale on the same end-event bus.
+      if (e.propertyName !== "transform") return;
+      if (position >= slideCount) {
+        setPosition(position - slideCount, false);
+      }
+    });
+
+    // nextSlide for autoplay: always +1. When we overshoot the real
+    // slides into the clones, transitionend above resets us.
     function nextSlide() {
-      goToSlide(currentIndex + 1);
+      setPosition(position + 1, true);
     }
 
-    // stopAutoplay: idempotent — safe to call multiple times. Clears the
-    // interval and leaves autoplayId null so it won't accidentally start
-    // again later in this page lifetime.
+    // stopAutoplay is idempotent — called from dot handlers and safe
+    // to call before autoplay has started.
     function stopAutoplay() {
       if (autoplayId !== null) {
         window.clearInterval(autoplayId);
@@ -136,12 +189,26 @@
       }
     }
 
-    // Wire each dot: jumping stops autoplay (per spec) and jumps.
+    // goToSlide: user-driven (dot click). Computes a FORWARD target so
+    // the swipe keeps its left-to-right direction. If the target slide
+    // sits to the left of (or equal to) the current logical slide, we
+    // reach it via the cloned copy at position + slideCount.
+    function goToSlide(targetLogical) {
+      var currentLogical = position % slideCount;
+      if (targetLogical === currentLogical) return;
+      var newPos =
+        targetLogical > currentLogical
+          ? targetLogical
+          : targetLogical + slideCount;
+      setPosition(newPos, true);
+    }
+
     for (var d = 0; d < dots.length; d++) {
       (function (idx) {
         dots[idx].addEventListener("click", function (e) {
-          // These dots sit inside the carousel section but NEXT to the
-          // link (not nested). Still guard against bubbling to be safe.
+          // Dots live inside the carousel <section> but next to (not
+          // nested within) the inner link. Guard against bubbling just
+          // in case a future structure change nests them.
           e.preventDefault();
           e.stopPropagation();
           stopAutoplay();
@@ -150,8 +217,8 @@
       })(d);
     }
 
-    // Kick off on page load: show slide 0 and start the autoplay timer.
-    goToSlide(0);
+    // Kick off: show the first slide and start the 5s autoplay timer.
+    setPosition(0, false);
     autoplayId = window.setInterval(nextSlide, AUTOPLAY_MS);
   }
 })();

@@ -614,8 +614,12 @@ body {
   z-index: 2;
 }
 .carousel__dot {
-  width: 7px;
-  height: 7px;
+  /* Half the previous dot size (was 7px). Tight hit target via the
+     expanded padding alternative isn't used here because the dots are
+     purely visual; the whole dot cluster is a small overlay and the
+     tile itself is clickable for the primary link. */
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   border: none;
   padding: 0;
