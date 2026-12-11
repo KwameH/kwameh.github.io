@@ -107,18 +107,24 @@ body {
   grid-template-columns: repeat(4, 1fr);
   grid-auto-rows: minmax(170px, auto);
   grid-template-areas:
-    "hero      hero      social    email"
+    "heroimg   herotext  social    email"
     "airbnbimg about     about     tallcta"
     "flipimg   ecomimg   pm        tallcta"
     "wcta      wcta      stack     theme";
   gap: var(--gap);
-  padding: var(--gap);
+  /*
+    Extra top padding reserves vertical room for the hero image's head
+    to bleed above its tile without getting clipped by the viewport.
+    ~130px covers the widest tile case at max container width (1280).
+  */
+  padding: 130px var(--gap) var(--gap);
   max-width: 1280px;
   margin: 0 auto;
 }
 
 /* Area assignments — one per tile, matches the HTML order (ish). */
-.tile--hero      { grid-area: hero; }
+.tile--hero-image { grid-area: heroimg; }
+.tile--hero-text  { grid-area: herotext; }
 .tile--social    { grid-area: social; }
 .tile--email     { grid-area: email; }
 .tile--airbnb    { grid-area: airbnbimg; }
@@ -140,7 +146,7 @@ body {
   .bento {
     grid-template-columns: repeat(2, 1fr);
     grid-template-areas:
-      "hero      hero"
+      "heroimg   herotext"
       "social    email"
       "airbnbimg flipimg"
       "ecomimg   pm"
@@ -161,7 +167,8 @@ body {
     grid-template-areas: none;
     grid-auto-rows: auto;
   }
-  .tile--hero,
+  .tile--hero-image,
+  .tile--hero-text,
   .tile--social,
   .tile--email,
   .tile--airbnb,
@@ -276,67 +283,113 @@ body {
 
 /* ---------- 5. Per-tile styles ---------- */
 
-/* --- HERO ---
-   Shorter than the first pass (1 row tall, not 2). Row still tall-ish
-   because grid-auto-rows minmax(170px) applies per row, and the hero
-   contains the big Devina Garden name which needs vertical room. */
-.tile--hero {
-  flex-direction: row;
-  align-items: center;
-  gap: 32px;
-  padding: 36px;
-  justify-content: flex-start;
+/* --- HERO IMAGE TILE ---
+   Portrait photo that fills the tile edge-to-edge on left/right/bottom
+   and overflows the top. The bottom third gets a backdrop blur.
+
+   How the overflow works:
+     - .tile--hero-image has overflow:visible so children can bleed out.
+     - .hero-image__photo is position:absolute, bottom:0, width:100%.
+     - Because the source image is portrait (816×1116), width:100% makes
+       its rendered height > tile height, and bottom-anchoring sends the
+       surplus UPWARD, over the top of the tile.
+     - border-radius on the image's bottom two corners matches the tile
+       so the bottom still reads as a clean rounded tile.
+
+   Transparent / no border on the tile itself: the image is now the
+   visual edge. A background or border would just peek out behind the
+   bleed area at the top.
+*/
+.tile--hero-image {
+  /* Normal tile chrome (cream bg + border + rounded corners) so the tile
+     reads as a framed container; overflow:visible lets the photo's head
+     poke above the top edge. */
+  overflow: visible;
+  padding: 0;
+  background: var(--tile-bg);
+  border: 1px solid var(--tile-border);
+  border-radius: var(--radius);
   min-height: 240px;
 }
-.hero__photo {
-  width: 40%;
-  max-width: 200px;
-  height: auto;
-  flex-shrink: 0;
+.hero-image__photo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto; /* auto keeps aspect ratio; portrait source means it's tall */
+  display: block;
+  /* Round only the bottom corners — top is open for the bleed. */
+  border-radius: 0 0 var(--radius) var(--radius);
+  /* Soft drop shadow at the top-of-head area reads as "floating free" of
+     the tile frame, which is what makes the bleed feel intentional. */
+  pointer-events: none;
 }
-.hero__text {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.hero-image__blur {
+  /* Backdrop-filter blurs whatever's visually behind this element, so the
+     bottom third of the photo goes soft. The faint gradient layer on top
+     eases the eye toward the tile below. pointer-events:none keeps it
+     from eating clicks (not interactive here, but good hygiene). */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 33%;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  background: linear-gradient(
+    to bottom,
+    rgba(249, 248, 247, 0) 0%,
+    rgba(249, 248, 247, 0.35) 100%
+  );
+  border-radius: 0 0 var(--radius) var(--radius);
+  pointer-events: none;
+}
+/* Dark-mode blur gradient uses the dark page color for the fade. */
+[data-theme="dark"] .hero-image__blur {
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 15, 15, 0) 0%,
+    rgba(15, 15, 15, 0.45) 100%
+  );
+}
+
+/* --- HERO TEXT TILE ---
+   The name + tagline, now in its own 1×1 tile. Typography is tuned
+   smaller than before so the Devina Garden name fits one column wide. */
+.tile--hero-text {
+  justify-content: center;
+  padding: 32px;
+  min-height: 240px;
 }
 .hero__greeting {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
   color: var(--text-muted);
   font-weight: 500;
 }
 .hero__name {
-  margin: 0;
-  /* Devina Garden display font for the name only; tight line-height so the
-     two lines sit close like the original landing page. */
+  margin: 8px 0 0;
   font-family: "Devina Garden", -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 400;
-  font-size: clamp(48px, 6vw, 78px);
-  line-height: 0.85;
+  /* Clamp tuned for a narrower tile — "Henderson" fits at ~56px in one col. */
+  font-size: clamp(40px, 4.5vw, 60px);
+  line-height: 0.88;
   color: var(--text);
 }
 .hero__tagline {
-  margin: 6px 0 0;
-  font-size: 14px;
+  margin: 14px 0 0;
+  font-size: 13px;
   color: var(--text-muted);
   line-height: 1.5;
-  max-width: 36ch;
 }
 
-/* On narrow screens the hero stacks (photo above text, centered). */
+/* On narrow screens: center the text tile content. */
 @media (max-width: 640px) {
-  .tile--hero {
-    flex-direction: column;
+  .tile--hero-text {
     text-align: center;
     padding: 28px 20px;
     min-height: auto;
-  }
-  .hero__photo {
-    width: 55%;
-    max-width: 180px;
-  }
-  .hero__tagline {
-    max-width: none;
   }
 }
 

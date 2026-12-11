@@ -58,26 +58,49 @@
   <body>
     <main class="bento" aria-label="Kwame Henderson's personal site">
 
-      <!-- ─── HERO (2 cols × 1 row) ─────────────────────────────── -->
+      <!-- ─── HERO IMAGE (1×1) ─────────────────────────────────── -->
       <!--
-        Anchor tile. Photo on left, name + tagline on right. Shorter than
-        the previous 2x2 hero so the rest of the bento gets equal visual
-        weight, matching the reference's proportions.
+        Portrait-oriented photo that fills the tile's width and extends
+        ABOVE the tile's top edge (top of head bleeds outside the border).
+        Left, right, and bottom stay flush with the tile's rounded corners.
+        The bottom third of the image is blurred via a backdrop-filter
+        overlay for a soft fade into the tile below it.
       -->
-      <article class="tile tile--hero">
+      <article class="tile tile--hero-image" aria-label="Portrait of Kwame Henderson">
+        <!--
+          The image is position:absolute, bottom-anchored. Because the
+          source is portrait (816×1116) and we set width:100%, its rendered
+          height is taller than the tile — the surplus pushes above the
+          tile boundary, which is allowed because the tile uses
+          overflow:visible.
+        -->
         <img
-          class="hero__photo"
-          src="me.png"
-          alt="Portrait of Kwame Henderson holding an ice cream cone"
+          class="hero-image__photo"
+          src="hero-photo.png"
+          alt="Kwame Henderson holding an ice cream cone"
         />
-        <div class="hero__text">
-          <p class="hero__greeting">Hi, I'm</p>
-          <h1 class="hero__name">Kwame<br />Henderson</h1>
-          <p class="hero__tagline">
-            Product manager, short-term rental host, and small-business
-            builder based in New Jersey.
-          </p>
-        </div>
+        <!--
+          Absolute-positioned blur strip over the bottom third of the tile.
+          backdrop-filter blurs whatever's visually behind it (the photo).
+          The subtle gradient background fades toward the tile color at the
+          very bottom so the transition feels soft, not abrupt.
+        -->
+        <div class="hero-image__blur" aria-hidden="true"></div>
+      </article>
+
+      <!-- ─── HERO TEXT (1×1) ─────────────────────────────────── -->
+      <!--
+        The intro copy that used to live next to the photo inside the
+        2×1 hero. Now a standalone tile so each piece gets equal weight
+        in the grid.
+      -->
+      <article class="tile tile--hero-text">
+        <p class="hero__greeting">Hi, I'm</p>
+        <h1 class="hero__name">Kwame<br />Henderson</h1>
+        <p class="hero__tagline">
+          Product manager, short-term rental host, and small-business
+          builder based in New Jersey.
+        </p>
       </article>
 
       <!-- ─── SOCIAL (1×1) ─────────────────────────────────────── -->
