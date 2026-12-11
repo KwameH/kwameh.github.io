@@ -567,24 +567,9 @@ body {
   width: 100%;
   height: 100%;
   /* Smooth sideways "swipe" between slides. JS sets the translate
-     value; CSS supplies the easing + duration. filter is included in
-     the transition so the hover blur fades in/out cleanly. */
-  transition: transform 500ms ease, filter 0.3s ease;
+     value; CSS supplies the easing + duration. */
+  transition: transform 500ms ease;
   will-change: transform;
-}
-
-/* Hover state: blur the carousel images (and overlay) across the full
-   tile. The carousel itself keeps running — only the visual presentation
-   is softened. ~12px of blur is a middling "full blur" look; feels
-   roughly the "30%" the user asked for on a 0-no-blur to ~40px-maximum
-   mental scale. Dots are deliberately left sharp so they remain readable
-   as controls. */
-.carousel:hover .carousel__track {
-  filter: blur(12px);
-}
-.carousel:hover .carousel__overlay {
-  filter: blur(12px);
-  transition: filter 0.3s ease;
 }
 .carousel__slide {
   flex: 0 0 100%;
@@ -596,17 +581,26 @@ body {
   pointer-events: none; /* clicks go to the parent link */
 }
 .carousel__overlay {
-  /* Fades the bottom of the tile to translucent dark so the label +
-     heading stay readable over any photo in the stack. Light-mode
-     label color would disappear against a dark photo, so force white
-     here. */
+  /* Covers the bottom third of the tile with a gaussian blur over
+     whatever photo is behind it, plus a soft dark gradient on top for
+     extra contrast. The blur is a backdrop-filter (it blurs what's
+     behind the element, not the element itself), so the label +
+     heading text stay crisp and legible on top of a frosted panel.
+     Content is pushed to the bottom with flex-end so the text sits
+     where it used to sit visually, now with a consistent readable
+     backdrop under it regardless of which photo is showing. */
   position: absolute;
   inset: auto 0 0 0;
-  padding: 16px 20px 28px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  height: 33.3333%;
+  padding: 16px 20px 20px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0));
+  /* -webkit- prefix for Safari (which still needs it as of 2026). */
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: #fff;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: 4px;
   pointer-events: none;
   z-index: 1;
