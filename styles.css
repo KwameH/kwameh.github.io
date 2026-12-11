@@ -378,10 +378,39 @@ body {
   line-height: 1.5;
 }
 
-/* On narrow screens: center the text tile content. */
+/*
+  Below 1000px the tile gets much narrower (tablet grid is 2 cols,
+  mobile is 1 col). Breaking "Kwame" and "Henderson" onto two lines
+  looks awkward there, so collapse to one line, scale the font to fit,
+  and center it horizontally so left/right padding reads as equal.
+*/
+@media (max-width: 999px) {
+  .hero__name {
+    /* Hide the <br /> so "Kwame Henderson" (plus the space we put
+       before <br /> in the HTML) renders as a single line. */
+    white-space: nowrap;
+    /* Scale down from the desktop size. 5.5vw interpolates between
+       the mobile (375px) and tablet-edge (999px) viewports; min/max
+       stop the extremes from going too small or too big. */
+    font-size: clamp(30px, 5.5vw, 46px);
+    line-height: 1;
+  }
+  .hero__name br {
+    display: none;
+  }
+  .tile--hero-text {
+    /* Centering the inline text gives equal left/right padding without
+       needing to compute it per breakpoint. Also tighten horizontal
+       padding so the big handwritten name has room. */
+    text-align: center;
+    padding: 22px 20px;
+  }
+}
+
+/* On the smallest screens we also drop min-height so the tile only
+   takes the space it needs — no reserved empty block below the name. */
 @media (max-width: 640px) {
   .tile--hero-text {
-    text-align: center;
     padding: 28px 20px;
     min-height: auto;
   }

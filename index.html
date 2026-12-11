@@ -95,7 +95,12 @@
       -->
       <article class="tile tile--hero-text">
         <p class="hero__greeting">Hi, I'm</p>
-        <h1 class="hero__name">Kwame<br />Henderson</h1>
+        <!--
+          The space before <br /> is intentional: at narrow breakpoints
+          the CSS hides the <br />, and the surviving space joins the
+          two words into "Kwame Henderson" on one line.
+        -->
+        <h1 class="hero__name">Kwame <br />Henderson</h1>
         <p class="hero__tagline">
           Husband. Dad. Creative. Builder (in both the physical and
           digital realms).
