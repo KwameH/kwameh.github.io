@@ -384,7 +384,7 @@ body {
   looks awkward there, so collapse to one line, scale the font to fit,
   and center it horizontally so left/right padding reads as equal.
 */
-@media (max-width: 999px) {
+@media (max-width: 1000px) {
   .hero__name {
     /* Hide the <br /> so "Kwame Henderson" (plus the space we put
        before <br /> in the HTML) renders as a single line. */
