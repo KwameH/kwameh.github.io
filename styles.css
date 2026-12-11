@@ -341,18 +341,26 @@ body {
   doesn't ooze below the tile.
 */
 .hero-image__photo--blur {
-  /* Starts fully transparent near the top-middle of the tile and ramps up
-     to fully opaque at the bottom — the gradient IS the blur fade. */
+  /*
+    All positioning props are re-declared explicitly here. Safari was
+    rendering the two <img>s stacked in document flow instead of
+    overlapping — the clip-path on a filtered img appeared to break the
+    position:absolute inheritance. Explicit declarations + no clip-path
+    keeps the layout deterministic across Safari + Chrome.
+  */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  /* The actual blur + fade: */
   filter: blur(32px);
-  /* mask-image / -webkit-mask-image both needed for broad support. The
-     stop at 30% pairs with the blur height to give a longer, softer fade
-     than the previous 50% mark. */
   mask-image: linear-gradient(to bottom, transparent 30%, black 100%);
   -webkit-mask-image: linear-gradient(to bottom, transparent 30%, black 100%);
-  /* Clip the blur halo to the tile's lower silhouette so the glow doesn't
-     bleed out below. inset(0 0 0 0 round ...) = no inset, rounded corners
-     at bottom only. */
-  clip-path: inset(0 0 0 0 round 0 0 var(--radius) var(--radius));
   z-index: 1;
 }
 
