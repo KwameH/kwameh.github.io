@@ -68,31 +68,15 @@
       -->
       <article class="tile tile--hero-image" aria-label="Portrait of Kwame Henderson">
         <!--
-          The image is position:absolute, bottom-anchored. Because the
-          source is portrait (816×1116) and we set width:100%, its rendered
-          height is taller than the tile — the surplus pushes above the
-          tile boundary, which is allowed because the tile uses
-          overflow:visible.
+          Photo is position:absolute, bottom-anchored, 100% wide with auto
+          height. Because the source is portrait, auto height is taller
+          than the tile, and the surplus overflows the top edge (allowed
+          by overflow:visible on the tile). No blur — just the raw bleed.
         -->
         <img
           class="hero-image__photo"
           src="hero-photo.png"
           alt="Kwame Henderson holding an ice cream cone"
-        />
-        <!--
-          A SECOND copy of the same image, blurred and masked. The mask
-          makes it fully transparent at the top and fully opaque at the
-          bottom, so the blurred copy progressively takes over the sharp
-          original as the eye moves down. Safari handles filter+mask on
-          an <img> reliably; it does NOT reliably handle backdrop-filter
-          combined with mask-image, which is why we duplicate the image
-          rather than use a backdrop blur overlay.
-        -->
-        <img
-          class="hero-image__photo hero-image__photo--blur"
-          src="hero-photo.png"
-          alt=""
-          aria-hidden="true"
         />
       </article>
 

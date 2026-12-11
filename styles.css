@@ -113,7 +113,9 @@ body {
     "flipimg   ecomimg   pm        tallcta"
     "wcta      wcta      stack     theme";
   gap: var(--gap);
-  padding: var(--gap);
+  /* Extra top padding reserves vertical room for the hero image's head
+     to bleed above its tile without getting clipped by the viewport. */
+  padding: 130px var(--gap) var(--gap);
   max-width: 1280px;
   margin: 0 auto;
 }
@@ -280,57 +282,32 @@ body {
 /* ---------- 5. Per-tile styles ---------- */
 
 /* --- HERO IMAGE TILE ---
-   Photo fills the whole tile edge-to-edge (object-fit: cover). A second
-   copy of the same image is stacked on top with filter:blur + a mask
-   gradient — the mask makes the blur fully transparent at the top and
-   fully opaque at the bottom, so the viewer sees sharp face up top
-   fading into a soft Gaussian blur at the bottom. No bleed outside the
-   tile — the image is contained within the rounded corners.
-*/
+   Portrait photo bottom-anchored inside a tile that keeps its normal
+   cream background + rounded corners on left/right/bottom. The photo's
+   source is taller than its rendered width (portrait aspect), so
+   width:100% + bottom:0 means the surplus height extends ABOVE the
+   tile — the top of the head bleeds past the tile's top edge. The tile
+   uses overflow:visible to permit that bleed. No blur — just the raw
+   photo. */
 .tile--hero-image {
+  overflow: visible;
   padding: 0;
-  overflow: hidden; /* keep both image copies clipped inside the tile */
-  min-height: 300px;
+  background: var(--tile-bg);
+  border: 1px solid var(--tile-border);
+  border-radius: var(--radius);
+  min-height: 240px;
 }
 .hero-image__photo {
-  /* Absolute + inset:0 fills the entire tile. object-fit:cover makes the
-     portrait image fill the rectangle (cropping as needed), and
-     object-position:top keeps the face at the top of the frame. */
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
+  height: auto; /* auto keeps aspect ratio; portrait source stays tall */
   display: block;
+  /* Round only the bottom two corners — top is open for the bleed. */
+  border-radius: 0 0 var(--radius) var(--radius);
   pointer-events: none;
-}
-
-/*
-  Blurred duplicate stacked on top. Because the mask makes the top fully
-  transparent, the sharp image behind shows through there; the mask is
-  fully opaque at the bottom, so only the blurred copy reads.
-
-  Why a duplicated <img> instead of backdrop-filter: Safari's backdrop-
-  filter + mask-image combo is unreliable — filter + mask on an <img>
-  works everywhere.
-*/
-.hero-image__photo--blur {
-  /* All positioning props re-declared explicitly — Safari sometimes
-     drops inherited absolute positioning when filter is applied to a
-     multi-class <img>. */
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  display: block;
-  pointer-events: none;
-  filter: blur(40px);
-  mask-image: linear-gradient(to bottom, transparent 40%, black 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 40%, black 100%);
-  z-index: 1;
 }
 
 /* --- HERO TEXT TILE ---
