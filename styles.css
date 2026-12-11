@@ -581,22 +581,15 @@ body {
   pointer-events: none; /* clicks go to the parent link */
 }
 .carousel__overlay {
-  /* Covers the bottom third of the tile with a gaussian blur over
-     whatever photo is behind it, plus a soft dark gradient on top for
-     extra contrast. The blur is a backdrop-filter (it blurs what's
-     behind the element, not the element itself), so the label +
-     heading text stay crisp and legible on top of a frosted panel.
-     Content is pushed to the bottom with flex-end so the text sits
-     where it used to sit visually, now with a consistent readable
-     backdrop under it regardless of which photo is showing. */
+  /* Covers the bottom third of the tile. Just a positioned container
+     for the label + heading now; the blurred frosted backdrop lives
+     on the ::before pseudo-element so it can be masked independently
+     without affecting the text's opacity. Flex-end pushes the text
+     to the bottom where the blur is strongest. */
   position: absolute;
   inset: auto 0 0 0;
   height: 33.3333%;
   padding: 16px 20px 20px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0));
-  /* -webkit- prefix for Safari (which still needs it as of 2026). */
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -604,6 +597,33 @@ body {
   gap: 4px;
   pointer-events: none;
   z-index: 1;
+}
+.carousel__overlay::before {
+  /* The frosted panel + dark gradient. Both are masked by a vertical
+     linear gradient so the whole effect ramps in from top (0%) to
+     bottom (100%) — the top edge of the bottom-third blends smoothly
+     into the unblurred image above, and the bottom edge is a full
+     frost with the darkest text contrast.
+       - backdrop-filter blurs what's behind the overlay (the photo).
+         Hover ramps it from 0 → 12px, transitioned over 0.3s.
+       - background is a soft dark gradient for extra text contrast.
+         Lives here so the mask applies to it AND to the blur in one
+         pass; the overlay's text children sit on top, unmasked.
+     -webkit- prefixes are for Safari, which still needs them. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0));
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 1));
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 1));
+  transition: -webkit-backdrop-filter 0.3s ease, backdrop-filter 0.3s ease;
+}
+.carousel:hover .carousel__overlay::before {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 .carousel__overlay .tile__label {
   color: rgba(255, 255, 255, 0.85);
