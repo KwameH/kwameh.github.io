@@ -46,7 +46,7 @@
     without pulling the eye with color. No gradients — gradients looked
     like decoration in the first pass.
   */
-  --image-placeholder: #e3dfd9;
+  --image-placeholder: #f6f5f4;
   --tile-border: rgba(0, 0, 0, 0.04);
   --text: #111;
   --text-muted: #6b6b6b;
