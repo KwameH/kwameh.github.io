@@ -299,11 +299,14 @@ body {
 }
 .hero-image__photo {
   position: absolute;
-  left: 0;
-  right: 0;
+  /* 4% inset on each side = 92% effective width (8% smaller than before)
+     and centers the image horizontally. Smaller width also shortens the
+     auto-height, so the top-of-head bleed is a bit less dramatic. */
+  left: 4%;
+  right: 4%;
   bottom: 0;
-  width: 100%;
-  height: auto; /* auto keeps aspect ratio; portrait source stays tall */
+  width: auto;
+  height: auto;
   display: block;
   /* Round only the bottom two corners — top is open for the bleed. */
   border-radius: 0 0 var(--radius) var(--radius);
