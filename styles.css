@@ -625,6 +625,15 @@ body {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
+.carousel__overlay .tile__label,
+.carousel__overlay .tile__heading {
+  /* The ::before frosted panel is absolutely positioned, which puts
+     it above static (in-flow) siblings in the paint order. Giving the
+     text position:relative promotes it into the positioned-child
+     layer too; it then paints AFTER ::before (later in DOM order), so
+     the text sits on top of the blur. */
+  position: relative;
+}
 .carousel__overlay .tile__label {
   color: rgba(255, 255, 255, 0.85);
 }
