@@ -634,40 +634,6 @@ body {
   /* Subtle drop shadow so the logo reads against bright photos too. */
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
 }
-.carousel__dots {
-  /* Pager row, bottom-center of the tile. z-index above the overlay
-     so dots are always clickable even over the gradient. */
-  position: absolute;
-  bottom: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 6px;
-  z-index: 2;
-}
-.carousel__dot {
-  /* Half the previous dot size (was 7px). Tight hit target via the
-     expanded padding alternative isn't used here because the dots are
-     purely visual; the whole dot cluster is a small overlay and the
-     tile itself is clickable for the primary link. */
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  border: none;
-  padding: 0;
-  margin: 0;
-  background: rgba(255, 255, 255, 0.55);
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-.carousel__dot:hover {
-  background: rgba(255, 255, 255, 0.85);
-}
-.carousel__dot.is-active {
-  background: #fff;
-  transform: scale(1.35);
-}
-
 /* --- ABOUT (wide text) --- */
 .tile--about {
   justify-content: space-between;

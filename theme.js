@@ -95,36 +95,25 @@
 
   // ---------- Airbnb photo carousel ----------
   // 3 photos. Autoplay advances every 5s (left-to-right swipe: track
-  // slides LEFT, next image enters from the RIGHT). Transitions ALWAYS
-  // move in this direction — even when the user clicks a dot that
-  // represents a "backward" slide, we continue swiping forward through
-  // a cloned copy of the earlier slide, then silently snap back after
-  // the transition completes. Users never see a right-to-left reverse.
+  // slides LEFT, the next image enters from the RIGHT), loops forever.
+  // There are no pager dots — autoplay is the only driver.
   //
-  // Clone trick:
-  //   Track starts as [0, 1, 2]. On init we clone each slide and append,
-  //   so the track becomes [0, 1, 2, 0', 1', 2']. We track `position`
-  //   (0..5). When position >= slideCount after a transition, we jump
+  // Clone trick (so the wrap from slide 2 back to slide 0 also plays
+  // as a forward L→R swipe, never a reverse):
+  //   Track starts as [0, 1, 2]. On init we clone each slide and append
+  //   so the track becomes [0, 1, 2, 0', 1', 2']. `position` ranges
+  //   0..5. When we land on a clone (position >= slideCount), we snap
   //   back by slideCount with the transition disabled — invisible to
-  //   the user, and the logical slide (position % slideCount) stays the
-  //   same. Clicking a dot that's "earlier" simply targets
-  //   (targetLogical + slideCount), which is a cloned slide further to
-  //   the right of the current one.
-  //
-  // Clicking any dot stops autoplay for the rest of the page's lifetime
-  // (a refresh starts it again). Autoplay-driven wraparounds still use
-  // the same clone trick.
+  //   the user; the logical slide (position % slideCount) is unchanged.
   var carousel = document.querySelector(".carousel");
   if (carousel) {
     var track = carousel.querySelector(".carousel__track");
-    var dots = carousel.querySelectorAll(".carousel__dot");
-    var slideCount = dots.length;
+    var originals = track.querySelectorAll(".carousel__slide");
+    var slideCount = originals.length;
     var AUTOPLAY_MS = 5000;
 
     // Clone every original slide and append, so the track holds 2x the
-    // slides. Clones are purely for the forward-only visual trick; dot
-    // logic treats them as copies of the matching original.
-    var originals = track.querySelectorAll(".carousel__slide");
+    // slides. Clones exist only to let the autoplay wrap play forward.
     for (var ci = 0; ci < originals.length; ci++) {
       var clone = originals[ci].cloneNode(true);
       clone.setAttribute("aria-hidden", "true");
@@ -132,8 +121,6 @@
     }
 
     // position = raw index in the extended track (0..slideCount*2-1).
-    // logical slide = position % slideCount; that's what the active dot
-    // reflects.
     var position = 0;
     var autoplayId = null;
 
@@ -155,66 +142,21 @@
         // next animated setPosition observes transition:'' cleanly.
         void track.offsetWidth;
       }
-      // Dot highlight tracks the LOGICAL slide (mod slideCount).
-      var logical = position % slideCount;
-      for (var i = 0; i < dots.length; i++) {
-        dots[i].classList.toggle("is-active", i === logical);
-      }
     }
 
     // After any animated transition, if we landed on a cloned slide,
-    // snap back to its original twin with no animation. Listener is
-    // attached once; it's a no-op when position is already in range.
+    // snap back to its original twin with no animation.
     track.addEventListener("transitionend", function (e) {
-      // Only react to our transform transition — the dots animate
-      // background/scale on the same end-event bus.
       if (e.propertyName !== "transform") return;
       if (position >= slideCount) {
         setPosition(position - slideCount, false);
       }
     });
 
-    // nextSlide for autoplay: always +1. When we overshoot the real
-    // slides into the clones, transitionend above resets us.
+    // Autoplay tick: always +1. When we overshoot into clones,
+    // transitionend above resets us.
     function nextSlide() {
       setPosition(position + 1, true);
-    }
-
-    // stopAutoplay is idempotent — called from dot handlers and safe
-    // to call before autoplay has started.
-    function stopAutoplay() {
-      if (autoplayId !== null) {
-        window.clearInterval(autoplayId);
-        autoplayId = null;
-      }
-    }
-
-    // goToSlide: user-driven (dot click). Computes a FORWARD target so
-    // the swipe keeps its left-to-right direction. If the target slide
-    // sits to the left of (or equal to) the current logical slide, we
-    // reach it via the cloned copy at position + slideCount.
-    function goToSlide(targetLogical) {
-      var currentLogical = position % slideCount;
-      if (targetLogical === currentLogical) return;
-      var newPos =
-        targetLogical > currentLogical
-          ? targetLogical
-          : targetLogical + slideCount;
-      setPosition(newPos, true);
-    }
-
-    for (var d = 0; d < dots.length; d++) {
-      (function (idx) {
-        dots[idx].addEventListener("click", function (e) {
-          // Dots live inside the carousel <section> but next to (not
-          // nested within) the inner link. Guard against bubbling just
-          // in case a future structure change nests them.
-          e.preventDefault();
-          e.stopPropagation();
-          stopAutoplay();
-          goToSlide(idx);
-        });
-      })(d);
     }
 
     // Kick off: show the first slide and start the 5s autoplay timer.

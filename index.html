@@ -212,17 +212,9 @@
         or add an <img> inside this tile when ready.
       -->
       <!--
-        Airbnb tile is now a carousel of 3 property photos. Autoplay
-        starts on page load (2s per slide) and loops. Clicking any dot
-        pauses autoplay for the rest of the page's lifetime (a refresh
-        starts it again).
-
-        Structure note: the outer <section> replaces the previous <a> so
-        the dot <button>s can live inside the tile WITHOUT being nested
-        in an anchor (nested interactive controls are invalid HTML and
-        cause clicks to bubble to the link). The images + overlay are
-        wrapped in an inner <a> that handles the "open Airbnb" link;
-        the dots sit alongside it, above the link in stacking order.
+        Airbnb tile is a carousel of 3 property photos. Autoplay starts
+        on page load (5s per slide) and loops forever — there are no
+        pager dots. The whole tile is a link to the Airbnb listing.
       -->
       <section class="tile tile--image tile--airbnb carousel" aria-label="Airbnb hosting">
         <!--
@@ -255,19 +247,10 @@
             any photo in the stack.
           -->
           <div class="carousel__overlay">
-            <p class="tile__label">Hosting</p>
-            <p class="tile__heading tile__heading--small">Airbnb</p>
+            <p class="tile__label">A Superhost of</p>
+            <p class="tile__heading tile__heading--small">Top 1% Airbnb</p>
           </div>
         </a>
-        <!--
-          3 pager dots. Each carries data-slide for the JS to read. They
-          live outside the <a> so clicks don't trigger navigation.
-        -->
-        <div class="carousel__dots" role="tablist" aria-label="Choose Airbnb photo">
-          <button type="button" class="carousel__dot" data-slide="0" aria-label="Show photo 1"></button>
-          <button type="button" class="carousel__dot" data-slide="1" aria-label="Show photo 2"></button>
-          <button type="button" class="carousel__dot" data-slide="2" aria-label="Show photo 3"></button>
-        </div>
       </section>
 
       <!-- ─── ABOUT (2×1) ─────────────────────────────────────── -->
