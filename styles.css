@@ -617,6 +617,22 @@ body {
 .carousel__overlay .tile__heading {
   color: #fff;
 }
+.carousel__logo {
+  /* Top-left Airbnb Bélo. Lives outside the elements we blur on hover
+     (the track + overlay), so it stays sharp across idle, hover, and
+     every slide of the autoplay. z-index above the overlay so the
+     gradient never dims it; pointer-events:none so it doesn't swallow
+     clicks that belong to the carousel link beneath. */
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 24px;
+  height: 24px;
+  z-index: 3;
+  pointer-events: none;
+  /* Subtle drop shadow so the logo reads against bright photos too. */
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
 .carousel__dots {
   /* Pager row, bottom-center of the tile. z-index above the overlay
      so dots are always clickable even over the gradient. */

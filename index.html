@@ -225,6 +225,14 @@
         the dots sit alongside it, above the link in stacking order.
       -->
       <section class="tile tile--image tile--airbnb carousel" aria-label="Airbnb hosting">
+        <!--
+          Airbnb Bélo in the top-left of the tile. Lives outside the
+          carousel__link's blur targets (track + overlay) so it stays
+          sharp across all states (idle, hover, during autoplay). Kept
+          as a plain <img> rather than inlined so swapping the logo
+          file is just a file replace.
+        -->
+        <img class="carousel__logo" src="airbnb-logo.svg" alt="" aria-hidden="true" />
         <a
           class="carousel__link"
           href="https://airbnb.com/h/ck-retreats-sanantonio"
