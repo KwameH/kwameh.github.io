@@ -407,12 +407,20 @@ body {
   }
 }
 
-/* On the smallest screens we also drop min-height so the tile only
-   takes the space it needs — no reserved empty block below the name. */
+/* On the smallest screens (mobile, single-column grid) the tile becomes
+   FULL viewport width — much roomier than in the 2-col tablet layout.
+   The handwritten name reads better at a larger size here, so we bump
+   the font: clamp(36px, 8vw, 52px) targets ~50px around the 640px
+   viewport (upper end of mobile) and scales down to 36px on the
+   narrowest phones. Also drop min-height so the tile only takes the
+   space it needs — no reserved empty block below the name. */
 @media (max-width: 640px) {
   .tile--hero-text {
     padding: 28px 20px;
     min-height: auto;
+  }
+  .hero__name {
+    font-size: clamp(36px, 8vw, 52px);
   }
 }
 
