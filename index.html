@@ -182,17 +182,27 @@
 
       <!-- ─── ABOUT (2×1) ─────────────────────────────────────── -->
       <!--
-        Wide text tile. Longer-form bio than the hero tagline — this is
-        where someone lands when they want a sentence or two more. Links
-        to a dedicated /about page in the future.
+        Wide text tile. Two lines:
+          1) Identity list — lowercase, comma-less, period-separated.
+          2) Work history — now/prev with @handles.
+        Body + meta are wrapped in .tile__about-group so they stay visually
+        attached while space-between still pushes the label to the top.
       -->
       <a class="tile tile--about" href="#">
         <p class="tile__label">About</p>
-        <p class="tile__about-body">
-          I build and run things — digital products during the day, a
-          short-term rental, a flipping operation, and an online shop on
-          the side. Always tinkering with the next one.
-        </p>
+        <div class="tile__about-group">
+          <p class="tile__about-body">
+            family man. product leader. home builder. creative. investor.
+          </p>
+          <p class="tile__about-meta">
+            <span class="about-meta__kicker">now:</span>
+            <span class="about-meta__handle">@originalisai</span>
+            <span class="about-meta__kicker">prev:</span>
+            <span class="about-meta__handle">@squarespace</span>.
+            <span class="about-meta__handle">@tumblr</span>.
+            <span class="about-meta__handle">@kanvas</span>.
+          </p>
+        </div>
         <span class="tile__arrow" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />

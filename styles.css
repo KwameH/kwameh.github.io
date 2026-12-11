@@ -346,9 +346,11 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 50%;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  /* Taller blur region + stronger blur strength. 65% covers from roughly
+     the chest area down; 32px blur makes the fade visibly soft at bottom. */
+  height: 65%;
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
   mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
   border-radius: 0 0 var(--radius) var(--radius);
@@ -512,17 +514,44 @@ body {
 .tile--about {
   justify-content: space-between;
 }
+/* Group wrapper keeps body + meta visually attached while space-between
+   still pushes the label to the top of the tile. */
+.tile__about-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 .tile__about-body {
-  /*
-    Larger body copy for the longer-form bio. max-width keeps the line
-    length readable even in the 2-col wide tile.
-  */
-  margin: 8px 0 0;
+  /* Larger body copy for the identity list. max-width keeps the line
+     length readable even in the 2-col wide tile. */
+  margin: 0;
   font-size: 16px;
   line-height: 1.55;
   color: var(--text);
-  max-width: 48ch;
+  max-width: 52ch;
   font-weight: 400;
+}
+.tile__about-meta {
+  /* Second line: now/prev + @handles. Smaller + muted so it reads as
+     metadata rather than headline copy. */
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+.about-meta__kicker {
+  /* "now:" / "prev:" labels. Space before each kicker (except the first)
+     separates the two sections visually without needing a bullet char. */
+  color: var(--text-muted);
+}
+.about-meta__kicker:not(:first-child) {
+  margin-left: 10px;
+}
+.about-meta__handle {
+  /* @mentions in the primary text color + medium weight so they read as
+     named things rather than muted prose. */
+  color: var(--text);
+  font-weight: 500;
 }
 
 /* --- TALL CTA (1 col × 2 rows) --- */
