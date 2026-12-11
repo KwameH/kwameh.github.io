@@ -317,15 +317,14 @@ body {
 }
 .hero-image__photo {
   position: absolute;
-  /* Center the photo in the grid cell on both axes. max-width +
-     max-height cap it to the cell's dimensions; width:auto + height:auto
-     let the browser pick the natural size up to those caps, so the
-     original aspect ratio is always preserved (portrait OR landscape).
-     The tile box (::before) and the grid cell keep their previous
-     sizes — only the photo's placement inside them changes. */
-  top: 50%;
+  /* Horizontally centered, bottom-anchored to the grid cell. max-width
+     and max-height cap the photo to the cell; width:auto + height:auto
+     preserve the native aspect ratio (so portrait or landscape sources
+     are never stretched). The photo's bottom sits on the cell/tile-box
+     bottom; its top edge sits wherever the aspect ratio puts it. */
   left: 50%;
-  transform: translate(-50%, -50%);
+  bottom: 0;
+  transform: translateX(-50%);
   max-width: 100%;
   max-height: 100%;
   width: auto;
