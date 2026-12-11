@@ -37,8 +37,9 @@
 :root {
   /* Light mode — cream palette (matches original landing page). */
   --bg: #ffffff;
-  --tile-bg: #f1efec;
-  --tile-bg-hover: #ebe8e4;
+  --tile-bg: #f6f5f4;
+  /* Hover kept ~2 steps darker than the base for a subtle lift. */
+  --tile-bg-hover: #efedea;
   /*
     Image placeholder tone: a single flat cream shade, slightly darker
     than tile-bg, so empty "photo goes here" slots read as intentional
@@ -112,12 +113,7 @@ body {
     "flipimg   ecomimg   pm        tallcta"
     "wcta      wcta      stack     theme";
   gap: var(--gap);
-  /*
-    Extra top padding reserves vertical room for the hero image's head
-    to bleed above its tile without getting clipped by the viewport.
-    ~130px covers the widest tile case at max container width (1280).
-  */
-  padding: 130px var(--gap) var(--gap);
+  padding: var(--gap);
   max-width: 1280px;
   margin: 0 auto;
 }
@@ -284,83 +280,56 @@ body {
 /* ---------- 5. Per-tile styles ---------- */
 
 /* --- HERO IMAGE TILE ---
-   Portrait photo that fills the tile edge-to-edge on left/right/bottom
-   and overflows the top. The bottom third gets a backdrop blur.
-
-   How the overflow works:
-     - .tile--hero-image has overflow:visible so children can bleed out.
-     - .hero-image__photo is position:absolute, bottom:0, width:100%.
-     - Because the source image is portrait (816×1116), width:100% makes
-       its rendered height > tile height, and bottom-anchoring sends the
-       surplus UPWARD, over the top of the tile.
-     - border-radius on the image's bottom two corners matches the tile
-       so the bottom still reads as a clean rounded tile.
-
-   Transparent / no border on the tile itself: the image is now the
-   visual edge. A background or border would just peek out behind the
-   bleed area at the top.
+   Photo fills the whole tile edge-to-edge (object-fit: cover). A second
+   copy of the same image is stacked on top with filter:blur + a mask
+   gradient — the mask makes the blur fully transparent at the top and
+   fully opaque at the bottom, so the viewer sees sharp face up top
+   fading into a soft Gaussian blur at the bottom. No bleed outside the
+   tile — the image is contained within the rounded corners.
 */
 .tile--hero-image {
-  /* Normal tile chrome (cream bg + border + rounded corners) so the tile
-     reads as a framed container; overflow:visible lets the photo's head
-     poke above the top edge. */
-  overflow: visible;
   padding: 0;
-  background: var(--tile-bg);
-  border: 1px solid var(--tile-border);
-  border-radius: var(--radius);
-  min-height: 240px;
+  overflow: hidden; /* keep both image copies clipped inside the tile */
+  min-height: 300px;
 }
 .hero-image__photo {
+  /* Absolute + inset:0 fills the entire tile. object-fit:cover makes the
+     portrait image fill the rectangle (cropping as needed), and
+     object-position:top keeps the face at the top of the frame. */
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   width: 100%;
-  height: auto; /* auto keeps aspect ratio; portrait source means it's tall */
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
   display: block;
-  /* Round only the bottom corners — top is open for the bleed. */
-  border-radius: 0 0 var(--radius) var(--radius);
   pointer-events: none;
 }
 
 /*
-  The blurred duplicate of the photo. Sits ON TOP of the sharp one and
-  has a mask gradient that makes it invisible at the top (letting the
-  sharp image show through) and fully opaque at the bottom (where only
-  the blur reads).
+  Blurred duplicate stacked on top. Because the mask makes the top fully
+  transparent, the sharp image behind shows through there; the mask is
+  fully opaque at the bottom, so only the blurred copy reads.
 
-  Why a duplicated <img> instead of a backdrop-filter overlay:
-    - filter+mask on an <img> works across all modern browsers.
-    - backdrop-filter+mask-image is unreliable in Safari — the blur
-      silently fails to render. Users on Safari just saw the sharp image
-      at the bottom, which defeats the point.
-
-  The blur radius extends ~32px past the image's bounds; the clip-path
-  trims that halo to the tile's rounded-bottom silhouette so the blur
-  doesn't ooze below the tile.
+  Why a duplicated <img> instead of backdrop-filter: Safari's backdrop-
+  filter + mask-image combo is unreliable — filter + mask on an <img>
+  works everywhere.
 */
 .hero-image__photo--blur {
-  /*
-    All positioning props are re-declared explicitly here. Safari was
-    rendering the two <img>s stacked in document flow instead of
-    overlapping — the clip-path on a filtered img appeared to break the
-    position:absolute inheritance. Explicit declarations + no clip-path
-    keeps the layout deterministic across Safari + Chrome.
-  */
+  /* All positioning props re-declared explicitly — Safari sometimes
+     drops inherited absolute positioning when filter is applied to a
+     multi-class <img>. */
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
   display: block;
   pointer-events: none;
-  border-radius: 0 0 var(--radius) var(--radius);
-  /* The actual blur + fade: */
-  filter: blur(32px);
-  mask-image: linear-gradient(to bottom, transparent 30%, black 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 30%, black 100%);
+  filter: blur(40px);
+  mask-image: linear-gradient(to bottom, transparent 40%, black 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 40%, black 100%);
   z-index: 1;
 }
 
