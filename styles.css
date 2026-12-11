@@ -303,22 +303,13 @@ body {
 }
 .tile--hero-image::before {
   /* The visible, shorter "tile" box. Pinned to the bottom of the grid
-     cell and horizontally centered. Its width matches the image's
-     width: aspect-ratio derives width from the explicit height, using
-     (image_width) / (image_height × 0.9) so that
-       box_width = cell_height × 0.9 × (image_width / (image_height × 0.9))
-                 = cell_height × (image_width / image_height)
-                 = image_width (since image_height = cell_height).
-     Image source dims: 1061×1451 → 1061 / (1451 × 0.9) ≈ 1061 / 1306. */
+     cell. Height is a % of the grid cell, so it scales with the row. */
   content: "";
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
   bottom: 0;
   height: 90%;
-  aspect-ratio: 1061 / 1306;
-  /* Safety: never exceed the column width on narrow viewports. */
-  max-width: 100%;
   background: var(--tile-bg);
   border: 1px solid var(--tile-border);
   border-radius: var(--radius);
