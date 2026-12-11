@@ -299,13 +299,12 @@ body {
 }
 .hero-image__photo {
   position: absolute;
-  /* 4% inset on each side = 92% effective width (8% smaller than before)
-     and centers the image horizontally. Smaller width also shortens the
-     auto-height, so the top-of-head bleed is a bit less dramatic. */
+  /* 92% width, centered horizontally (4% gap on each side). Width is set
+     explicitly because `width: auto` on an abs-positioned <img> falls
+     back to the image's natural pixel size and overflows the tile. */
   left: 4%;
-  right: 4%;
   bottom: 0;
-  width: auto;
+  width: 92%;
   height: auto;
   display: block;
   /* Round only the bottom two corners — top is open for the bleed. */
