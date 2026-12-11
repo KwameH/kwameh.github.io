@@ -293,7 +293,10 @@ body {
   background: var(--tile-bg);
   border: 1px solid var(--tile-border);
   border-radius: var(--radius);
-  min-height: 240px;
+  /* Shorter tile = more of the portrait photo sticks out above the top
+     edge (the bleed). The image itself is sized relative to this tile's
+     WIDTH, not height, so the bleed grows as height shrinks. */
+  min-height: 180px;
 }
 .hero-image__photo {
   position: absolute;
@@ -315,8 +318,8 @@ body {
    smaller than before so the Devina Garden name fits one column wide. */
 .tile--hero-text {
   justify-content: center;
-  padding: 32px;
-  min-height: 240px;
+  padding: 22px 28px;
+  min-height: 180px;
 }
 .hero__greeting {
   margin: 0;
@@ -354,13 +357,16 @@ body {
   justify-content: space-between; /* label at top, icon grid at bottom */
 }
 .social-grid {
-  /* 2×2 icon grid. */
+  /* 2×2 icon grid. Icons are capped so the social tile stays compact
+     and the whole top row can shrink to the hero-text tile's height. */
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, 60px);
+  justify-content: start;
   gap: 8px;
 }
 .social-link {
-  aspect-ratio: 1 / 1;
+  width: 60px;
+  height: 60px;
   display: grid;
   place-items: center;
   border-radius: 14px;
