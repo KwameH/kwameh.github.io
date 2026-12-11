@@ -110,8 +110,7 @@ body {
   grid-template-areas:
     "heroimg   herotext  social    email"
     "airbnbimg about     about     tallcta"
-    "flipimg   ecomimg   pm        tallcta"
-    "wcta      wcta      stack     stack";
+    "flipimg   ecomimg   pm        tallcta";
   gap: var(--gap);
   /* Image no longer extends above the row (it fills the grid cell), so
      the extra bleed room on top isn't needed — just normal padding. */
@@ -131,8 +130,6 @@ body {
 .tile--flipping  { grid-area: flipimg; }
 .tile--ecommerce { grid-area: ecomimg; }
 .tile--pm        { grid-area: pm; }
-.tile--wide-cta  { grid-area: wcta; }
-.tile--stack     { grid-area: stack; }
 
 /*
   Tablet (≤1024px): collapse to 2 columns. Hero, About, Tall-CTA,
@@ -148,9 +145,7 @@ body {
       "airbnbimg flipimg"
       "ecomimg   pm"
       "about     about"
-      "tallcta   tallcta"
-      "wcta      wcta"
-      "stack     stack";
+      "tallcta   tallcta";
   }
 }
 
@@ -173,9 +168,7 @@ body {
   .tile--tall-cta,
   .tile--flipping,
   .tile--ecommerce,
-  .tile--pm,
-  .tile--wide-cta,
-  .tile--stack {
+  .tile--pm {
     grid-area: auto;
   }
 }
@@ -550,22 +543,6 @@ body {
 }
 .tile--tall-cta .tile__heading--large {
   margin-top: 4px;
-}
-
-/* --- WIDE CTA (2×1) --- */
-.tile--wide-cta {
-  /*
-    Horizontal feature tile. Mirrors the tall-cta in weight but spans
-    horizontally at the bottom of the grid.
-  */
-  padding: 28px;
-  gap: 10px;
-}
-
-/* --- STACK / NOW tile --- */
-.tile--stack {
-  /* Non-interactive tile — small info blurb, no arrow. */
-  justify-content: space-between;
 }
 
 /* --- THEME TOGGLE ---
