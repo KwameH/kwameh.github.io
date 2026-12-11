@@ -211,13 +211,50 @@
         .tile__image background-image for a real property photo in CSS,
         or add an <img> inside this tile when ready.
       -->
-      <a class="tile tile--image tile--airbnb" href="#" aria-label="Airbnb hosting">
-        <div class="tile__image-frame" aria-hidden="true"></div>
-        <div class="tile__image-overlay">
-          <p class="tile__label">Hosting</p>
-          <p class="tile__heading tile__heading--small">Airbnb</p>
+      <!--
+        Airbnb tile is now a carousel of 3 property photos. Autoplay
+        starts on page load (2s per slide) and loops. Clicking any dot
+        pauses autoplay for the rest of the page's lifetime (a refresh
+        starts it again).
+
+        Structure note: the outer <section> replaces the previous <a> so
+        the dot <button>s can live inside the tile WITHOUT being nested
+        in an anchor (nested interactive controls are invalid HTML and
+        cause clicks to bubble to the link). The images + overlay are
+        wrapped in an inner <a> that handles the "open Airbnb" link;
+        the dots sit alongside it, above the link in stacking order.
+      -->
+      <section class="tile tile--image tile--airbnb carousel" aria-label="Airbnb hosting">
+        <a class="carousel__link" href="#" aria-label="View Kwame's Airbnb listings">
+          <!--
+            Flex row of 3 images (100% width each). JS translates this
+            track by -100% per slide step; .carousel__link's overflow:
+            hidden crops whatever isn't the active slide.
+          -->
+          <div class="carousel__track">
+            <img class="carousel__slide" src="airbnb-1.png" alt="" />
+            <img class="carousel__slide" src="airbnb-2.png" alt="" />
+            <img class="carousel__slide" src="airbnb-3.png" alt="" />
+          </div>
+          <!--
+            Bottom gradient + label/heading so text stays readable over
+            any photo in the stack.
+          -->
+          <div class="carousel__overlay">
+            <p class="tile__label">Hosting</p>
+            <p class="tile__heading tile__heading--small">Airbnb</p>
+          </div>
+        </a>
+        <!--
+          3 pager dots. Each carries data-slide for the JS to read. They
+          live outside the <a> so clicks don't trigger navigation.
+        -->
+        <div class="carousel__dots" role="tablist" aria-label="Choose Airbnb photo">
+          <button type="button" class="carousel__dot" data-slide="0" aria-label="Show photo 1"></button>
+          <button type="button" class="carousel__dot" data-slide="1" aria-label="Show photo 2"></button>
+          <button type="button" class="carousel__dot" data-slide="2" aria-label="Show photo 3"></button>
         </div>
-      </a>
+      </section>
 
       <!-- ─── ABOUT (2×1) ─────────────────────────────────────── -->
       <!--

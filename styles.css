@@ -538,6 +538,100 @@ body {
   gap: 4px;
 }
 
+/* --- AIRBNB CAROUSEL ---
+   Three photos rotate every 2s inside the Airbnb tile. JS translates
+   the .carousel__track by -(slideIndex * 100%) to swipe between them;
+   pager dots at bottom-center let the user jump to a specific photo
+   (which also stops autoplay for the rest of the session).
+
+   The parent .tile--airbnb keeps overflow:hidden so slides can't bleed
+   past the rounded corners; the inner <a>.carousel__link also has
+   overflow:hidden so the TRACK itself is clipped during translation. */
+.carousel__link {
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  /* Match the tile's rounded corners so the clipped slides don't bleed
+     into the border-radius region. */
+  border-radius: var(--radius);
+}
+.carousel__track {
+  /* Flex row of all slides side by side. Width stays at 100% of the
+     link; each slide's `flex: 0 0 100%` makes it fill that width, so
+     slides naturally overflow horizontally and overflow:hidden on the
+     parent crops the inactive ones. */
+  display: flex;
+  width: 100%;
+  height: 100%;
+  /* Smooth sideways "swipe" between slides. JS sets the translate
+     value; CSS supplies the easing + duration. */
+  transition: transform 500ms ease;
+  will-change: transform;
+}
+.carousel__slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  pointer-events: none; /* clicks go to the parent link */
+}
+.carousel__overlay {
+  /* Fades the bottom of the tile to translucent dark so the label +
+     heading stay readable over any photo in the stack. Light-mode
+     label color would disappear against a dark photo, so force white
+     here. */
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 16px 20px 28px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+  z-index: 1;
+}
+.carousel__overlay .tile__label {
+  color: rgba(255, 255, 255, 0.85);
+}
+.carousel__overlay .tile__heading {
+  color: #fff;
+}
+.carousel__dots {
+  /* Pager row, bottom-center of the tile. z-index above the overlay
+     so dots are always clickable even over the gradient. */
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+.carousel__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.carousel__dot:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+.carousel__dot.is-active {
+  background: #fff;
+  transform: scale(1.35);
+}
+
 /* --- ABOUT (wide text) --- */
 .tile--about {
   justify-content: space-between;

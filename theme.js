@@ -1,11 +1,12 @@
 /*
   theme.js — Small bits of interactivity for the bento landing page.
 
-  Two things live here:
+  Three things live here:
     1. Dark-mode toggle button
     2. Copy-email button
+    3. Airbnb photo carousel (autoplay + pager dots)
 
-  Both are intentionally plain DOM — no framework, no build step. The file
+  All intentionally plain DOM — no framework, no build step. The file
   is loaded with a trailing <script> tag (no defer/async needed) so we can
   assume the DOM is parsed by the time this runs.
 
@@ -90,5 +91,67 @@
         document.body.removeChild(ta);
       }
     });
+  }
+
+  // ---------- Airbnb photo carousel ----------
+  // 3 photos, autoplay 2s each. Clicking any dot pauses autoplay for the
+  // rest of the page's lifetime (a refresh starts it again). Transitions
+  // are CSS-driven — JS only updates transform + which dot is active.
+  var carousel = document.querySelector(".carousel");
+  if (carousel) {
+    var track = carousel.querySelector(".carousel__track");
+    var dots = carousel.querySelectorAll(".carousel__dot");
+    var slideCount = dots.length;
+
+    // Shared state: which slide we're on, and the interval id (null when
+    // autoplay has been stopped or never started).
+    var currentIndex = 0;
+    var autoplayId = null;
+    var AUTOPLAY_MS = 2000;
+
+    // goToSlide: single source of truth for "show this slide". Updates
+    // the translateX on the track AND the active-dot class so the two
+    // stay in sync. Also clamps/wraps the index just in case.
+    function goToSlide(index) {
+      currentIndex = ((index % slideCount) + slideCount) % slideCount;
+      track.style.transform = "translateX(-" + currentIndex * 100 + "%)";
+      for (var i = 0; i < dots.length; i++) {
+        dots[i].classList.toggle("is-active", i === currentIndex);
+      }
+    }
+
+    // nextSlide: used by the autoplay interval; wraps around to 0 after
+    // the last slide.
+    function nextSlide() {
+      goToSlide(currentIndex + 1);
+    }
+
+    // stopAutoplay: idempotent — safe to call multiple times. Clears the
+    // interval and leaves autoplayId null so it won't accidentally start
+    // again later in this page lifetime.
+    function stopAutoplay() {
+      if (autoplayId !== null) {
+        window.clearInterval(autoplayId);
+        autoplayId = null;
+      }
+    }
+
+    // Wire each dot: jumping stops autoplay (per spec) and jumps.
+    for (var d = 0; d < dots.length; d++) {
+      (function (idx) {
+        dots[idx].addEventListener("click", function (e) {
+          // These dots sit inside the carousel section but NEXT to the
+          // link (not nested). Still guard against bubbling to be safe.
+          e.preventDefault();
+          e.stopPropagation();
+          stopAutoplay();
+          goToSlide(idx);
+        });
+      })(d);
+    }
+
+    // Kick off on page load: show slide 0 and start the autoplay timer.
+    goToSlide(0);
+    autoplayId = window.setInterval(nextSlide, AUTOPLAY_MS);
   }
 })();
