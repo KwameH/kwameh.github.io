@@ -567,9 +567,24 @@ body {
   width: 100%;
   height: 100%;
   /* Smooth sideways "swipe" between slides. JS sets the translate
-     value; CSS supplies the easing + duration. */
-  transition: transform 500ms ease;
+     value; CSS supplies the easing + duration. filter is included in
+     the transition so the hover blur fades in/out cleanly. */
+  transition: transform 500ms ease, filter 0.3s ease;
   will-change: transform;
+}
+
+/* Hover state: blur the carousel images (and overlay) across the full
+   tile. The carousel itself keeps running — only the visual presentation
+   is softened. ~12px of blur is a middling "full blur" look; feels
+   roughly the "30%" the user asked for on a 0-no-blur to ~40px-maximum
+   mental scale. Dots are deliberately left sharp so they remain readable
+   as controls. */
+.carousel:hover .carousel__track {
+  filter: blur(12px);
+}
+.carousel:hover .carousel__overlay {
+  filter: blur(12px);
+  transition: filter 0.3s ease;
 }
 .carousel__slide {
   flex: 0 0 100%;
