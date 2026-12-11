@@ -316,7 +316,7 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 62%;
+  height: 90%;
   background: var(--tile-bg);
   border: 1px solid var(--tile-border);
   border-radius: var(--radius);
