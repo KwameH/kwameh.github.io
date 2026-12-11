@@ -80,12 +80,20 @@
           alt="Kwame Henderson holding an ice cream cone"
         />
         <!--
-          Absolute-positioned blur strip over the bottom third of the tile.
-          backdrop-filter blurs whatever's visually behind it (the photo).
-          The subtle gradient background fades toward the tile color at the
-          very bottom so the transition feels soft, not abrupt.
+          A SECOND copy of the same image, blurred and masked. The mask
+          makes it fully transparent at the top and fully opaque at the
+          bottom, so the blurred copy progressively takes over the sharp
+          original as the eye moves down. Safari handles filter+mask on
+          an <img> reliably; it does NOT reliably handle backdrop-filter
+          combined with mask-image, which is why we duplicate the image
+          rather than use a backdrop blur overlay.
         -->
-        <div class="hero-image__blur" aria-hidden="true"></div>
+        <img
+          class="hero-image__photo hero-image__photo--blur"
+          src="hero-photo.png"
+          alt=""
+          aria-hidden="true"
+        />
       </article>
 
       <!-- ─── HERO TEXT (1×1) ─────────────────────────────────── -->

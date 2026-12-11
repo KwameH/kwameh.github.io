@@ -321,40 +321,39 @@ body {
   display: block;
   /* Round only the bottom corners — top is open for the bleed. */
   border-radius: 0 0 var(--radius) var(--radius);
-  /* Soft drop shadow at the top-of-head area reads as "floating free" of
-     the tile frame, which is what makes the bleed feel intentional. */
   pointer-events: none;
 }
-.hero-image__blur {
-  /*
-    Gradient Gaussian blur over the BOTTOM HALF of the tile.
 
-    How the gradient works:
-      backdrop-filter does the blur, but it's binary — either applied
-      (fully blurred) or not. To get a *fading* blur we mask the overlay
-      with a linear-gradient from transparent at the top to opaque at the
-      bottom. Wherever the mask is transparent, the overlay vanishes and
-      the sharp image shows through. Wherever it's opaque, the blurred
-      backdrop shows at full strength. Semi-opaque regions blend the two,
-      producing a smooth fade from sharp (at the 50% mark) to fully
-      blurred (at the tile's bottom edge).
+/*
+  The blurred duplicate of the photo. Sits ON TOP of the sharp one and
+  has a mask gradient that makes it invisible at the top (letting the
+  sharp image show through) and fully opaque at the bottom (where only
+  the blur reads).
 
-    No color overlay — the blur gradient alone handles the "fade into
-    the image" look the user asked for.
-  */
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  /* Taller blur region + stronger blur strength. 65% covers from roughly
-     the chest area down; 32px blur makes the fade visibly soft at bottom. */
-  height: 65%;
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
-  border-radius: 0 0 var(--radius) var(--radius);
-  pointer-events: none;
+  Why a duplicated <img> instead of a backdrop-filter overlay:
+    - filter+mask on an <img> works across all modern browsers.
+    - backdrop-filter+mask-image is unreliable in Safari — the blur
+      silently fails to render. Users on Safari just saw the sharp image
+      at the bottom, which defeats the point.
+
+  The blur radius extends ~32px past the image's bounds; the clip-path
+  trims that halo to the tile's rounded-bottom silhouette so the blur
+  doesn't ooze below the tile.
+*/
+.hero-image__photo--blur {
+  /* Starts fully transparent near the top-middle of the tile and ramps up
+     to fully opaque at the bottom — the gradient IS the blur fade. */
+  filter: blur(32px);
+  /* mask-image / -webkit-mask-image both needed for broad support. The
+     stop at 30% pairs with the blur height to give a longer, softer fade
+     than the previous 50% mark. */
+  mask-image: linear-gradient(to bottom, transparent 30%, black 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 30%, black 100%);
+  /* Clip the blur halo to the tile's lower silhouette so the glow doesn't
+     bleed out below. inset(0 0 0 0 round ...) = no inset, rounded corners
+     at bottom only. */
+  clip-path: inset(0 0 0 0 round 0 0 var(--radius) var(--radius));
+  z-index: 1;
 }
 
 /* --- HERO TEXT TILE ---
