@@ -588,7 +588,10 @@ body {
      to the bottom where the blur is strongest. */
   position: absolute;
   inset: auto 0 0 0;
-  height: 33.3333%;
+  /* Panel covers the bottom half of the tile (was the bottom third)
+     so the gradient-masked blur has more room to ramp in softly from
+     the midpoint down to the bottom. */
+  height: 50%;
   padding: 16px 20px 20px;
   color: #fff;
   display: flex;
