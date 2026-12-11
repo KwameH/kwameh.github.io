@@ -341,6 +341,12 @@ body {
   z-index: 1; /* above the ::before box so the overlap reads correctly */
   border-radius: 0 0 var(--radius) var(--radius);
 }
+/* Theme-dependent swap: light portrait shows in light mode, dark in
+   dark mode. Both images occupy the same absolute slot, so hiding the
+   other one has zero layout cost. */
+.hero-image__photo--dark { display: none; }
+[data-theme="dark"] .hero-image__photo--light { display: none; }
+[data-theme="dark"] .hero-image__photo--dark { display: block; }
 
 /* --- HERO TEXT TILE ---
    The name + tagline, now in its own 1×1 tile. Typography is tuned

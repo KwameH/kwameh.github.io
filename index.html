@@ -68,15 +68,22 @@
       -->
       <article class="tile tile--hero-image" aria-label="Portrait of Kwame Henderson">
         <!--
-          Photo is position:absolute, bottom-anchored, 100% wide with auto
-          height. Because the source is portrait, auto height is taller
-          than the tile, and the surplus overflows the top edge (allowed
-          by overflow:visible on the tile). No blur — just the raw bleed.
+          Two portraits — one for light mode, one for dark. Only the one
+          matching the current theme is visible (CSS handles the swap).
+          The light image carries the alt text since it's the default
+          render; the dark image is decorative (same subject, same
+          framing, just different lighting treatment).
         -->
         <img
-          class="hero-image__photo"
+          class="hero-image__photo hero-image__photo--light"
           src="hero-photo.png"
           alt="Kwame Henderson holding an ice cream cone"
+        />
+        <img
+          class="hero-image__photo hero-image__photo--dark"
+          src="hero-photo-dark.png"
+          alt=""
+          aria-hidden="true"
         />
       </article>
 
