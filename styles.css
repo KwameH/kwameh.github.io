@@ -626,8 +626,9 @@ body {
   position: absolute;
   top: 14px;
   left: 14px;
-  width: 24px;
-  height: 24px;
+  /* ~25% smaller than the previous 24px. */
+  width: 18px;
+  height: 18px;
   z-index: 3;
   pointer-events: none;
   /* Subtle drop shadow so the logo reads against bright photos too. */
