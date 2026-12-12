@@ -643,6 +643,20 @@ body {
 .carousel__overlay .tile__heading {
   color: #fff;
 }
+.carousel__badge {
+  /* "Guest favorite" badge, top-right of the tile. Matches the Bélo
+     in the top-left: same top offset (14px) and same rendered height
+     (18px), with width:auto so the badge keeps its natural aspect
+     ratio. Same stacking + drop-shadow treatment. */
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  height: 18px;
+  width: auto;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
 .carousel__logo {
   /* Top-left Airbnb Bélo. Lives outside the elements we blur on hover
      (the track + overlay), so it stays sharp across idle, hover, and
