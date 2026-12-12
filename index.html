@@ -232,6 +232,15 @@
           carousel__link's blur targets so it stays sharp.
         -->
         <img class="carousel__badge" src="guest-favorite.png" alt="Guest favorite" />
+        <!--
+          "Book" CTA, bottom-right. Visual only (the whole tile is
+          already a link to the Airbnb listing); pointer-events:none
+          lets clicks pass through to the underlying carousel__link.
+          Right-aligned with the Guest favorite badge in the top-right,
+          fades in on tile hover. The ::before pseudo-element paints a
+          rotating Airbnb-coral glow around its perimeter.
+        -->
+        <span class="carousel__cta" aria-hidden="true">Book</span>
         <a
           class="carousel__link"
           href="https://airbnb.com/h/ck-retreats-sanantonio"

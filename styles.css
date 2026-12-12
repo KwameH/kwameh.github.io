@@ -657,6 +657,87 @@ body {
   pointer-events: none;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
 }
+
+/* ---- Book CTA (bottom-right of Airbnb tile) ----
+   A glassy pill that fades in on tile hover. Right-aligned with the
+   Guest favorite badge above it (same right: 14px). An Airbnb-coral
+   conic-gradient beam rotates behind it on an infinite loop; the
+   beam is blurred so it reads as a soft traveling glow around the
+   perimeter. Liquid-glass look via backdrop-filter + a translucent
+   white background with a top-highlight inset shadow. */
+.carousel__cta {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  padding: 8px 18px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  /* 999px flattens to a stadium / pill shape regardless of content
+     width, so the corners always read as half-circles. */
+  border-radius: 999px;
+  /* Liquid-glass surface: translucent fill blurs whatever's behind
+     it (the carousel photo). The inset highlights give the top edge
+     a subtle shine like a glass button. */
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(14px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45),
+              inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  /* Hidden until the tile is hovered; slides up on reveal. */
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 3;
+  /* Clicks fall through to the main tile link beneath. */
+  pointer-events: none;
+  /* isolation + overflow:visible keep the ::before glow positioned
+     relative to this button AND able to bleed past the pill edge. */
+  isolation: isolate;
+  overflow: visible;
+}
+
+/* The rotating coral glow. A narrow conic-gradient slice of Airbnb's
+   brand color (#FF385C) sits on a pseudo-element BEHIND the pill,
+   slightly oversized so it halos out past the edge. filter:blur
+   softens the slice into a glow; the keyframe rotates it endlessly.
+   z-index:-1 (with the isolation above) keeps it behind the pill's
+   own surface so only the halo around the edge is visible. */
+.carousel__cta::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 56, 92, 0) 0deg,
+    rgba(255, 56, 92, 1) 40deg,
+    rgba(255, 56, 92, 0) 80deg,
+    rgba(255, 56, 92, 0) 360deg
+  );
+  filter: blur(6px);
+  z-index: -1;
+  animation: carousel-cta-glow 2.5s linear infinite;
+  /* Hint to the browser that this layer is animated so it gets
+     promoted to its own compositor layer. */
+  will-change: transform;
+}
+
+@keyframes carousel-cta-glow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reveal on hover of the whole tile (not just the button itself),
+   so the user sees it the moment they move over the Airbnb photo. */
+.carousel:hover .carousel__cta {
+  opacity: 1;
+  transform: translateY(0);
+}
 .carousel__logo {
   /* Top-left Airbnb Bélo. Lives outside the elements we blur on hover
      (the track + overlay), so it stays sharp across idle, hover, and
