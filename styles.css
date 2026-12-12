@@ -660,23 +660,7 @@ body {
 
 /* ---- Book CTA (bottom-right of Airbnb tile) ----
    Glassy pill that fades in on tile hover. Right-aligned with the
-   Guest favorite badge above (same right: 14px). The perimeter
-   carries an animated gradient ring in Airbnb coral + white that
-   hugs the border (no outer halo bleed). */
-
-/* The custom property registration lets us animate a CSS angle. Browsers
-   can't interpolate angles inside a conic-gradient() through plain
-   property animation; registering --cta-glow-angle as an <angle> makes
-   it interpolatable, so the gradient's `from` value sweeps smoothly
-   instead of jumping at frame boundaries. On older browsers without
-   @property support the gradient just sits static, which still looks
-   fine. */
-@property --cta-glow-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
+   Guest favorite badge above (same right: 14px). */
 .carousel__cta {
   position: absolute;
   bottom: 14px;
@@ -691,12 +675,12 @@ body {
      width, so the corners always read as half-circles. */
   border-radius: 999px;
   /* Liquid-glass surface: translucent fill blurs whatever's behind
-     it (the carousel photo). The inset highlights give the top edge
-     a subtle shine like a glass button. The former 1px solid border
-     is gone — the ::before gradient ring replaces it. */
+     it (the carousel photo). The border is a subtle white edge; the
+     inset highlights give the top a soft glass sheen. */
   background: rgba(255, 255, 255, 0.14);
   -webkit-backdrop-filter: blur(14px) saturate(130%);
   backdrop-filter: blur(14px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45),
               inset 0 -1px 0 rgba(255, 255, 255, 0.08);
   /* Hidden until the tile is hovered; slides up on reveal. */
@@ -706,74 +690,6 @@ body {
   z-index: 3;
   /* Clicks fall through to the main tile link beneath. */
   pointer-events: none;
-  /* Own stacking context so the ::before layering is predictable. */
-  isolation: isolate;
-}
-
-/* The gradient border ring. Sits the same size as the pill (inset: 0),
-   fills a conic-gradient of alternating coral + white, and a two-layer
-   mask with mask-composite:exclude cuts out the inner content-box —
-   so only the 2px padding frame of the gradient is visible, hugging
-   the pill's border. The gradient's starting angle animates via
-   @property so the colors flow around the perimeter without the
-   element itself having to rotate (rotating a non-square pill would
-   distort it). */
-.carousel__cta::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 2px;
-  border-radius: inherit;
-  /* Comet-style conic for a "tracing" look rather than a full
-     alternating ring. Most of the circumference is transparent; a
-     bright white head sits at 360deg (= 0deg wrap) with a hard clean
-     edge just ahead of it (nothing to see on the leading side), and
-     a ~100deg trail fades from transparent → faint coral → coral →
-     bright coral → white behind it. As --cta-glow-angle sweeps, the
-     head traces clockwise around the pill with the tail following. */
-  background: conic-gradient(
-    from var(--cta-glow-angle),
-    transparent 0deg,
-    transparent 260deg,
-    rgba(255, 56, 92, 0.1) 280deg,
-    rgba(255, 56, 92, 0.4) 310deg,
-    rgba(255, 56, 92, 0.85) 340deg,
-    #ff385c 355deg,
-    #ffffff 360deg
-  );
-  /* Two mask layers: the first is clipped to content-box (inner area),
-     the second to border-box (full element). mask-composite:exclude
-     subtracts the first from the second, leaving only the padding
-     ring visible. -webkit-mask-composite:xor is the equivalent for
-     Safari. */
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  /* Animation disabled for now. The @property registration and the
-     comet conic-gradient structure are left in place so turning it
-     back on is just this one line:
-         animation: carousel-cta-glow 3s linear infinite;
-     The keyframes below stay for the same reason. */
-  pointer-events: none;
-}
-
-@keyframes carousel-cta-glow {
-  to {
-    --cta-glow-angle: 360deg;
-  }
-}
-
-.carousel__cta-label {
-  /* Promotes the label into the positioned-descendants layer so it
-     paints above the ::before ring. Without this, the absolutely
-     positioned ::before would sit above the inline text. */
-  position: relative;
-  z-index: 1;
 }
 
 /* Reveal on hover of the whole tile (not just the button itself),
