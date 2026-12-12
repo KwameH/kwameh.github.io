@@ -754,7 +754,11 @@ body {
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: carousel-cta-glow 3s linear infinite;
+  /* Animation disabled for now. The @property registration and the
+     comet conic-gradient structure are left in place so turning it
+     back on is just this one line:
+         animation: carousel-cta-glow 3s linear infinite;
+     The keyframes below stay for the same reason. */
   pointer-events: none;
 }
 
