@@ -867,6 +867,8 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  /* Clickable: hover plays, click toggles play/pause. */
+  cursor: pointer;
 }
 
 /* Vinyl wrapper — square, 100% of tile width, positioned so the record's

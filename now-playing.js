@@ -172,6 +172,24 @@
     }
   });
 
+  // Playback lock: true when the current play was started by a click
+  // (rather than a hover). Click-started playback should NOT auto-pause
+  // on mouseleave — the click is an explicit "listen to this" action.
+  // Hover-started playback still pauses on leave as before.
+  var playingFromClick = false;
+
+  function startPreview() {
+    if (!previewUrl) return;
+    if (audio.src !== previewUrl) audio.src = previewUrl;
+    audio.currentTime = 0;
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  function stopPreview() {
+    audio.pause();
+  }
+
   tile.addEventListener("mouseenter", function () {
     // Pick a fresh random accent each hover — dynamic feel.
     if (accentCandidates.length) {
@@ -179,19 +197,50 @@
         accentCandidates[Math.floor(Math.random() * accentCandidates.length)];
       tile.style.setProperty("--eq-color", "rgb(" + pick.join(",") + ")");
     }
-    // Start the 30s preview from the top.
-    if (previewUrl) {
-      if (audio.src !== previewUrl) audio.src = previewUrl;
-      audio.currentTime = 0;
-      // play() returns a promise; a rejection (e.g. before any user
-      // gesture) is harmless — hover itself is usually enough.
-      var p = audio.play();
-      if (p && p.catch) p.catch(function () {});
-    }
+    // Start the 30s preview from the top — unless a click already
+    // initiated playback (in which case leave it alone, so hover doesn't
+    // restart from zero mid-listen).
+    if (!playingFromClick) startPreview();
   });
 
   tile.addEventListener("mouseleave", function () {
-    audio.pause();
+    // Only pause hover-initiated plays; click-locked plays keep going
+    // until they end naturally or the user clicks again to pause.
+    if (!playingFromClick) stopPreview();
+  });
+
+  // Click toggles play/pause explicitly and sets the lock. A click is a
+  // reliable user gesture across every browser (where hover alone isn't
+  // always), so this doubles as the fallback trigger when the autoplay
+  // policy blocks the hover's first play() call.
+  function handleClickToggle() {
+    if (!audio.paused && playingFromClick) {
+      // Already click-playing → pause and release the lock.
+      stopPreview();
+      playingFromClick = false;
+    } else {
+      // Paused OR hover-playing → start fresh and lock.
+      startPreview();
+      playingFromClick = true;
+    }
+  }
+
+  tile.addEventListener("click", handleClickToggle);
+
+  // Keyboard equivalent for role="button" + tabindex="0". Enter and
+  // Space both trigger the toggle; preventDefault stops Space from
+  // scrolling the page.
+  tile.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+      e.preventDefault();
+      handleClickToggle();
+    }
+  });
+
+  // When the 30-second preview ends naturally, release the click lock
+  // so a later hover-only interaction can start a fresh play.
+  audio.addEventListener("ended", function () {
+    playingFromClick = false;
   });
 
   function update() {

@@ -325,7 +325,12 @@
         can read it. If any fetch fails the tile stays in its loading
         state; nothing else on the page breaks.
       -->
-      <section class="tile tile--vinyl" aria-label="Now playing on Apple Music">
+      <section
+        class="tile tile--vinyl"
+        aria-label="Now playing on Apple Music — click to play or pause the 30-second preview"
+        role="button"
+        tabindex="0"
+      >
         <div class="vinyl" aria-hidden="true">
           <div class="vinyl__disc">
             <!--
