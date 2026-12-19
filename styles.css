@@ -22,13 +22,19 @@
     4 columns × 4 rows. Mapped with grid-template-areas so the structure
     is readable right here in the CSS without cross-referencing the HTML.
 
-        ┌───── hero 2x1 ─────┬─ social ─┬─ email ──┐
-        │                    │          │          │
-        ├─ airbnb ─┬─ shop ──┬─ about ──┬── tall ──┤
-        │          │         │          │          │
-        ├─ vinyl ──┤  (ecom  ├── pm ────┤  (cont.) │
-        │ (square) │ spans)  │          │          │
-        └──────────┴─────────┴──────────┴──────────┘
+        ┌─── hero ──┬─ herotext ┬── social ─┬── email ──┐
+        │           │           │           │           │
+        ├── airbnb ─┼───── about 2x1 ──────┬─── tall ───┤
+        │           │                      │            │
+        ├─ vinyl ─┬───── shop ─────┬── pm ─┤  (cont.)   │
+        │ (square)│  (wider)       │       │            │
+        └─────────┴────────────────┴───────┴────────────┘
+
+  Row 3 uses a FINER column grid (20 cols instead of 4) so vinyl can
+  occupy 3 cols (~170px, matching the row-min height to be visually
+  square) and shop can take 7 cols (wider than the standard 5-col tile)
+  without disturbing hero/herotext/social/email/airbnb/about/tallcta in
+  rows 1–2, which all stay at their classic 5-col width.
 */
 
 /* ---------- 1. Theme tokens ---------- */
@@ -104,12 +110,18 @@ body {
     their content needs it (long About copy, big headings).
   */
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /*
+    20 fine columns on desktop. Most tiles span 5 cols = one "quarter"
+    of the grid (same visual width as the original 4-col layout).
+    Row 3 breaks that regularity: vinyl spans 3 (narrow square),
+    shop spans 7 (wider), pm and tallcta stay at 5.
+  */
+  grid-template-columns: repeat(20, 1fr);
   grid-auto-rows: minmax(170px, auto);
   grid-template-areas:
-    "heroimg   herotext  social    email"
-    "airbnbimg ecomimg   about     tallcta"
-    "vinyl     ecomimg   pm        tallcta";
+    "heroimg   heroimg   heroimg   heroimg   heroimg   herotext  herotext  herotext  herotext  herotext  social    social    social    social    social    email     email     email     email     email"
+    "airbnbimg airbnbimg airbnbimg airbnbimg airbnbimg about     about     about     about     about     about     about     about     about     about     tallcta   tallcta   tallcta   tallcta   tallcta"
+    "vinyl     vinyl     vinyl     ecomimg   ecomimg   ecomimg   ecomimg   ecomimg   ecomimg   ecomimg   pm        pm        pm        pm        pm        tallcta   tallcta   tallcta   tallcta   tallcta";
   gap: var(--gap);
   /* Image no longer extends above the row (it fills the grid cell), so
      the extra bleed room on top isn't needed — just normal padding. */
@@ -143,7 +155,7 @@ body {
       "social    email"
       "airbnbimg vinyl"
       "ecomimg   pm"
-      "ecomimg   about"
+      "about     about"
       "tallcta   tallcta";
   }
 }
@@ -828,48 +840,33 @@ body {
 [data-theme="dark"] .theme-toggle__icon--moon { display: none; }
 
 /* --- VINYL (now-playing) TILE ---
-   Square cream tile with a black vinyl record that bleeds in from the
-   top — only its lower half is visible, matching the hero-image bleed
-   pattern. Album art fills the record's center label. The record spins
-   continuously; a small equalizer glyph below the record animates.
-   Data is wired up in now-playing.js.
+   Square cream tile sized to match the row-min height (~170px on
+   desktop, where the tile spans 3 of 20 fine columns). The vinyl
+   record is bigger than the tile and positioned so its center sits at
+   the tile's top edge — overflow:hidden crops away the top half; only
+   the lower half shows inside the tile viewport. Album art fills the
+   record's center label. Record spins continuously; equalizer glyph
+   below animates in a staggered loop. Data wired up in now-playing.js.
 
-   Layout:
-     .tile--vinyl has aspect-ratio 1/1 so at ~290px column width on
-     desktop it becomes ~290×290; row 3 grows to match. A ::before
-     pseudo-element provides the visible cream card (so the record can
-     sit visually ABOVE the tile's top edge without the tile itself
-     needing to be overflow:visible-plus-background-painted). The .vinyl
-     wrapper positions the record so its CENTER sits at the tile's top
-     edge, which means exactly the bottom half is visible inside the
-     tile. .vinyl__disc is the spinning layer — only this element
-     rotates, so the ::label (album art) sits on it and rotates with it. */
+   Why align-self:start + min-height:0: aspect-ratio 1/1 makes height
+   track width, but the base .tile sets min-height:170 and the grid row
+   stretches children. Overriding min-height and letting the tile
+   anchor to the top of the row preserves the square shape across
+   desktop widths even when other row-3 tiles (shop, pm) grow slightly
+   taller. */
 .tile--vinyl {
   aspect-ratio: 1 / 1;
-  overflow: visible;
+  overflow: hidden;
   padding: 0;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  /* Baseline min-height for the super-narrow viewports where
-     aspect-ratio produces a tiny square (override is in the mobile
-     breakpoint further down). */
-  min-height: 240px;
-}
-.tile--vinyl::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--tile-bg);
-  border: 1px solid var(--tile-border);
-  border-radius: var(--radius);
-  z-index: 0;
+  align-self: start;
+  min-height: 0;
 }
 
-/* Vinyl wrapper — same width as the tile, square aspect, positioned so
-   the record's center aligns with the tile's top edge. Not animated
-   (keeps the translate transform static so the spin on .vinyl__disc
-   rotates cleanly around its own center). */
+/* Vinyl wrapper — square, 100% of tile width, positioned so the record's
+   center sits at the tile's top edge (top: -50% of tile height which
+   equals -50% of width since the tile is square). Not animated itself,
+   so the spin transform on .vinyl__disc rotates around the disc's
+   geometric center cleanly. */
 .vinyl {
   position: absolute;
   top: -50%;
