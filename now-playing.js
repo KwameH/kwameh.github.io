@@ -47,6 +47,39 @@
   audio.volume = 0.6;
   audio.preload = "none";
 
+  // Browser autoplay policy: Safari and Chrome block audio.play() until
+  // the user has interacted with the page (click / tap / key / scroll).
+  // A mouseenter alone doesn't count, so the very first hover would
+  // silently reject. To make hover-to-play feel instant, we prime the
+  // audio element on the first real user gesture by playing a
+  // one-sample silent WAV muted, then pausing — that marks the element
+  // as "user-activated" for the rest of the page's lifetime, so every
+  // subsequent hover-triggered play() just works.
+  var SILENT_WAV =
+    "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=";
+  var audioUnlocked = false;
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    var hadSrc = !!audio.src;
+    if (!hadSrc) audio.src = SILENT_WAV;
+    audio.muted = true;
+    var p = audio.play();
+    var reset = function () {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.muted = false;
+      if (!hadSrc) audio.removeAttribute("src");
+    };
+    if (p && p.then) p.then(reset).catch(function () { audio.muted = false; });
+    else reset();
+  }
+  // Hook the gestures the browser accepts as user activation. passive
+  // so we don't interfere with scrolling; once so we only run once.
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, unlockAudio, { once: true, passive: true });
+  });
+
   var lastKey = null;
   var currentReqId = 0;
   var previewUrl = null;
