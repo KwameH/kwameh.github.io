@@ -1,23 +1,29 @@
 /*
   now-playing.js — Populates the vinyl tile with my most recently played
-  Apple Music track (via Last.fm scrobbling).
+  Apple Music track (via Last.fm scrobbling), and wires up two
+  hover-only behaviours: a 30-second audio preview and an accent-colored
+  equalizer sampled from the album art.
 
   Data source: a free, CORS-enabled community proxy that reads Last.fm's
-  API on our behalf. Last.fm's own API now requires a Pro subscription
-  for new keys and the public pages are bot-protected, so neither the
-  official API nor scraping/RSS work from a static site.
+  API on our behalf. Last.fm's own API requires a Pro subscription for
+  new keys and the public pages are bot-protected, so neither API nor
+  RSS/scraping work from a static site.
 
     https://github.com/BiancaRosa/lastfm-last-played
 
-  Album art: Last.fm often returns their generic "no image available"
-  placeholder for tracks without cover art in their database. We detect
-  that placeholder by its known hash in the URL and fall back to the
-  iTunes Search API (free, CORS-friendly, no key) for a real cover.
-  Also set an onerror fallback on the <img> so unreachable URLs trigger
-  the same iTunes lookup.
+  Album art + preview: we always query the iTunes Search API for every
+  track, independent of what Last.fm returned, so we can:
+    - fall back to Apple art when Last.fm's record is their generic
+      "no image" placeholder (same hash for all missing-art tracks); and
+    - capture iTunes' 30-second previewUrl for hover playback.
+  iTunes is free, CORS-friendly, and needs no key.
 
-  Refresh cadence: every 30s. If the fetched track hasn't changed, we
-  skip DOM updates to avoid re-flashing the disc art.
+  Equalizer accent color: on each album-art load we sample a batch of
+  "vibrant" pixels (mid-brightness, reasonably saturated) into a
+  candidate list. Each mouseenter on the tile picks one at random and
+  sets it as a CSS custom property --eq-color; a CSS transition morphs
+  the bars from the default text color into it. New random pick every
+  hover, so the tile feels alive.
 */
 (function () {
   "use strict";
@@ -27,21 +33,25 @@
     "https://lastfm-last-played.biancarosa.com.br/" + USER + "/latest-song";
   var ITUNES_SEARCH = "https://itunes.apple.com/search";
   var REFRESH_MS = 30000;
-
-  // Last.fm's famous "no image available" placeholder — same file hash
-  // for every missing-art track at every size. We treat any URL
-  // containing it as "no art" and reach for iTunes instead.
   var LASTFM_PLACEHOLDER_HASH = "2a96cbd8b46e442fc41c2b86b821562f";
 
   var tile = document.querySelector(".tile--vinyl");
   if (!tile) return;
-
   var artistEl = tile.querySelector(".vinyl__artist");
   var titleEl = tile.querySelector(".vinyl__title");
   var artEl = tile.querySelector(".vinyl__art");
 
+  // Audio preview — created once, re-used across tracks. preload:"none"
+  // so nothing is fetched until the first hover triggers play().
+  var audio = new Audio();
+  audio.volume = 0.6;
+  audio.preload = "none";
+
   var lastKey = null;
-  var currentArtRequest = 0;
+  var currentReqId = 0;
+  var previewUrl = null;
+  var itunesArtFallback = null;
+  var accentCandidates = [];
 
   function pickLargestArt(images) {
     if (!Array.isArray(images)) return null;
@@ -59,7 +69,7 @@
     return null;
   }
 
-  function fetchItunesArt(artist, track) {
+  function fetchItunes(artist, track) {
     var params = new URLSearchParams({
       term: artist + " " + track,
       entity: "song",
@@ -69,42 +79,87 @@
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (data) {
         var r = data && data.results && data.results[0];
-        if (!r || !r.artworkUrl100) return null;
-        // Apple serves the same filename at larger sizes; swap the
-        // path segment for a crisper label.
-        return r.artworkUrl100.replace("100x100bb", "600x600bb");
+        if (!r) return null;
+        return {
+          previewUrl: r.previewUrl || null,
+          artwork: r.artworkUrl100
+            ? r.artworkUrl100.replace("100x100bb", "600x600bb")
+            : null,
+        };
       })
       .catch(function () { return null; });
   }
 
-  function setArt(url, requestId) {
-    // Guard against a stale response arriving after a newer track has
-    // already been set.
-    if (requestId !== currentArtRequest) return;
-    // alt stays empty — the artist / title text is the accessible label.
-    // An empty alt also means broken-image fallback doesn't render
-    // visible text over the disc.
+  function setArt(url) {
     artEl.alt = "";
     artEl.src = url;
   }
 
-  function loadArtWithFallback(initialUrl, artist, track, requestId) {
-    if (initialUrl) {
-      // Try the URL we have; on load error, fall through to iTunes.
-      artEl.onerror = function () {
-        artEl.onerror = null;
-        fetchItunesArt(artist, track).then(function (url) {
-          if (url) setArt(url, requestId);
-        });
-      };
-      setArt(initialUrl, requestId);
-    } else {
-      artEl.onerror = null;
-      fetchItunesArt(artist, track).then(function (url) {
-        if (url) setArt(url, requestId);
-      });
+  // Sample a downscaled copy of the art and collect pixels that read as
+  // reasonably vibrant: not too dark, not too washed-out, not grayscale.
+  // The list gets picked from at random on each hover.
+  function extractAccentCandidates() {
+    var canvas = document.createElement("canvas");
+    var size = 40;
+    canvas.width = size;
+    canvas.height = size;
+    var ctx = canvas.getContext("2d");
+    try {
+      ctx.drawImage(artEl, 0, 0, size, size);
+      var data = ctx.getImageData(0, 0, size, size).data;
+      var out = [];
+      for (var i = 0; i < data.length; i += 4) {
+        var r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+        if (a < 200) continue;
+        var max = Math.max(r, g, b);
+        var min = Math.min(r, g, b);
+        var brightness = (r + g + b) / 3;
+        var sat = max === 0 ? 0 : (max - min) / max;
+        if (brightness > 60 && brightness < 215 && sat > 0.3) {
+          out.push([r, g, b]);
+        }
+      }
+      return out;
+    } catch (e) {
+      // CORS taint or other canvas error → no color extraction.
+      return [];
     }
   }
+
+  artEl.addEventListener("load", function () {
+    accentCandidates = extractAccentCandidates();
+  });
+
+  // On image error, try the iTunes art once as a last-ditch fallback.
+  artEl.addEventListener("error", function () {
+    if (itunesArtFallback && artEl.src !== itunesArtFallback) {
+      var next = itunesArtFallback;
+      itunesArtFallback = null;
+      setArt(next);
+    }
+  });
+
+  tile.addEventListener("mouseenter", function () {
+    // Pick a fresh random accent each hover — dynamic feel.
+    if (accentCandidates.length) {
+      var pick =
+        accentCandidates[Math.floor(Math.random() * accentCandidates.length)];
+      tile.style.setProperty("--eq-color", "rgb(" + pick.join(",") + ")");
+    }
+    // Start the 30s preview from the top.
+    if (previewUrl) {
+      if (audio.src !== previewUrl) audio.src = previewUrl;
+      audio.currentTime = 0;
+      // play() returns a promise; a rejection (e.g. before any user
+      // gesture) is harmless — hover itself is usually enough.
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+  });
+
+  tile.addEventListener("mouseleave", function () {
+    audio.pause();
+  });
 
   function update() {
     fetch(API)
@@ -121,12 +176,30 @@
         var key = artist + "||" + name;
         if (key === lastKey) return;
         lastKey = key;
+        currentReqId++;
+        var reqId = currentReqId;
+
+        // Reset per-track state; new preview + new color candidates
+        // will come in with the next iTunes response and art load.
+        previewUrl = null;
+        itunesArtFallback = null;
+        accentCandidates = [];
+
         artistEl.textContent = artist;
         titleEl.textContent = name;
-        currentArtRequest++;
-        var reqId = currentArtRequest;
+
         var lastfmArt = pickLargestArt(track.image);
-        loadArtWithFallback(lastfmArt, artist, name, reqId);
+        if (lastfmArt) setArt(lastfmArt);
+
+        fetchItunes(artist, name).then(function (result) {
+          if (reqId !== currentReqId) return;
+          if (!result) return;
+          previewUrl = result.previewUrl;
+          itunesArtFallback = result.artwork;
+          // If Last.fm didn't give us art (placeholder-skipped), use
+          // Apple's instead.
+          if (!lastfmArt && result.artwork) setArt(result.artwork);
+        });
       })
       .catch(function (e) {
         if (window.console && console.warn) console.warn("[now-playing]", e);

@@ -989,10 +989,15 @@ body {
 .equalizer__bar {
   display: block;
   width: 3px;
-  background: var(--text);
+  /* --eq-color is set by now-playing.js on hover (sampled from the
+     current album art). Default falls back to the normal text color so
+     the idle equalizer still reads clearly. The background transition
+     makes the color swap feel smooth rather than snap. */
+  background: var(--eq-color, var(--text));
   /* Fully-rounded pill caps — much softer than the squared-off look. */
   border-radius: 999px;
   animation: equalize 1.1s ease-in-out infinite;
+  transition: background 0.3s ease;
 }
 .equalizer__bar:nth-child(1) { animation-delay: 0s;    }
 .equalizer__bar:nth-child(2) { animation-delay: 0.22s; }

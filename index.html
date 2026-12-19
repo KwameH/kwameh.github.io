@@ -328,7 +328,13 @@
       <section class="tile tile--vinyl" aria-label="Now playing on Apple Music">
         <div class="vinyl" aria-hidden="true">
           <div class="vinyl__disc">
-            <img class="vinyl__art" src="" alt="" />
+            <!--
+              crossorigin="anonymous" lets a canvas read the loaded
+              pixels so now-playing.js can sample colors for the
+              hover-state equalizer tint. Both art CDNs (Last.fm /
+              Fastly and Apple's mzstatic) send proper CORS headers.
+            -->
+            <img class="vinyl__art" src="" alt="" crossorigin="anonymous" />
             <div class="vinyl__spindle"></div>
           </div>
         </div>
