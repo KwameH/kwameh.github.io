@@ -1,0 +1,418 @@
+<!--
+  squarespace-bio-stores.html — Case study: Bio Stores at Squarespace.
+
+  Layout model:
+    Long-form reading page. Visual reference is Tanner Christensen's
+    case-study pages (tannerchristensen.com/work/netflix/) — a modest
+    top header, a huge serif H1, a two-column "role/outcome" facts
+    block, then a single serif reading column interspersed with full-
+    bleed phone-mockup images.
+
+  Theme:
+    Inherits ../styles.css for the shared theme tokens (--bg, --text,
+    --tile-bg, --radius) and dark-mode support via [data-theme].
+    post.css layers on the long-form layout + typography on top.
+
+  Placeholder imagery:
+    The phone mockups below point at static.biosites.com CDN URLs
+    (the official Bio Sites marketing templates). They stand in until
+    we drop in real Bio Stores UI screenshots. Replace the src/alt
+    on each .post__media <img> when the real assets arrive.
+
+  Editorial TODOs:
+    Any [Add: ...] note from the draft is rendered as a .post__todo
+    callout so the gaps are visible in-browser. Replace each with the
+    real content and delete the <aside>.
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bio Stores — Kwame Henderson</title>
+    <meta
+      name="description"
+      content="Case study: Bio Stores at Squarespace — turning a free link-in-bio page into a place to do business. Shipped spring 2025."
+    />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
+
+    <!--
+      Load order: site tokens first (theme vars, dark-mode definitions,
+      shared .theme-toggle component), then post-specific long-form
+      layout on top.
+    -->
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="post.css" />
+
+    <!--
+      Inline theme bootstrap — mirrors index.html so dark-mode users
+      don't get a light-mode flash when landing directly on this URL.
+    -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)"
+        ).matches;
+        var theme = saved || (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+  </head>
+
+  <!--
+    body.post-page is the switch that activates the reading-page
+    styling in post.css (serif body, padding on <body>, etc.).
+  -->
+  <body class="post-page">
+
+    <!-- ─── TOP HEADER ─────────────────────────────────────────── -->
+    <!--
+      Minimal: name on the left (links home), small nav on the right
+      with a single "Work" link back to the home grid. The theme
+      toggle reuses the same button component as the main site, so
+      theme.js wires it up without any JS change.
+    -->
+    <header class="post-header">
+      <a class="post-header__brand" href="../">Kwame Henderson</a>
+      <nav class="post-header__nav" aria-label="Site">
+        <a href="../">Work</a>
+        <button
+          class="theme-toggle"
+          type="button"
+          aria-label="Toggle dark mode"
+        >
+          <svg
+            class="theme-toggle__icon theme-toggle__icon--sun"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+          <svg
+            class="theme-toggle__icon theme-toggle__icon--moon"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ─── ARTICLE ────────────────────────────────────────────── -->
+    <article class="post">
+
+      <!-- ── TITLE BLOCK ── -->
+      <p class="post__eyebrow">Squarespace Bio Sites · Shipped spring 2025</p>
+      <h1 class="post__title">
+        Turning a link in bio into a place to do business
+      </h1>
+
+      <hr class="post__rule" />
+
+      <!--
+        Two-column facts grid. Mirrors the Tanner reference:
+        LEFT  = role (bold serif = what I did; muted sentence = scope)
+        RIGHT = outcome (bold serif = headline result; muted = details)
+      -->
+      <section class="post__facts" aria-label="Role and outcome">
+        <div class="post__facts-group">
+          <p class="post__facts-label">My role</p>
+          <p class="post__facts-headline">
+            Product manager for Bio Stores — the initiative that let
+            creators sell directly from their Bio Sites page.
+          </p>
+          <p class="post__facts-supporting">
+            I partnered with one designer and about eight backend, mobile,
+            and frontend engineers, and brokered the cross-functional
+            partnerships needed to build on existing Squarespace systems.
+          </p>
+        </div>
+        <div class="post__facts-group">
+          <p class="post__facts-label">Outcome</p>
+          <p class="post__facts-headline">
+            Thousands of creators selling on Bio Sites — plus a double-digit
+            lift in upsells into Squarespace products.
+          </p>
+          <p class="post__facts-supporting">
+            Most had previously sold only through affiliate links or on
+            other platforms. The selling tools are still live today.
+          </p>
+        </div>
+      </section>
+
+      <!-- ── HERO IMAGE ── -->
+      <!--
+        Placeholder: the Bio Sites "commerce" template from the Bio Sites
+        marketing site, cradled in a cinematic cream frame. Swap the <img>
+        src for a real Bio Stores UI screenshot when available.
+      -->
+      <figure class="post__media post__media--frame" style="background: linear-gradient(135deg, #f1ede5 0%, #e8dfd1 100%);">
+        <img
+          src="https://static.biosites.com/frontsitev2/images/SlidingCarousel/persona-commerce.webp"
+          alt="A Bio Sites template for a commerce brand — a phone-shaped landing page with product tiles and a prominent buy button."
+        />
+      </figure>
+      <!--
+        Caption ladders out of the full-bleed image back into the prose
+        column, so it reads as a label for the shot above.
+      -->
+      <figcaption class="post__caption" style="max-width: 680px;">
+        A Bio Sites page set up for selling. Creators drop in digital
+        downloads, bookable appointments, and tipping blocks, and the
+        page handles checkout through Squarespace Payments.
+      </figcaption>
+
+      <!-- ── PROSE COLUMN ── -->
+      <div class="post__prose">
+
+        <!--
+          "Deck" headline below the facts — the Tanner reference uses
+          this pattern as a bridge between the title block and the
+          first body paragraph.
+        -->
+        <p class="post__deck">
+          Making a free link-in-bio page into a place to earn.
+        </p>
+
+        <p>
+          Sarah Hart built her following on batch cooking tips and freezer
+          meal recipes. With Digital Downloads from Bio Sites, she launched
+          her first digital product: a freezer meal guide for people cooking
+          for one or two. One PDF, turned into a stream of passive income.
+        </p>
+        <p>
+          Before Bio Stores, a creator like Sarah had nowhere to sell that
+          guide on Bio Sites. She could link out to another platform, or post
+          affiliate links and take a small cut of someone else's product. The
+          audience was hers. The business happened somewhere else.
+        </p>
+        <p>
+          That was the gap we set out to close.
+        </p>
+
+        <h2>Two kinds of creators</h2>
+        <p>
+          In the creator world, there are aspiring creators and professional
+          creators.
+        </p>
+        <p>
+          Professional creators have figured out an audience niche and found
+          a way to monetize it, no matter how large their following is.
+          Aspiring creators usually haven't built enough audience yet, and
+          aren't making money.
+        </p>
+        <p>
+          We chose to build for the professionals first. If they found
+          success selling from their bio, they would tell other professionals.
+          And aspiring creators, who watch what the professionals do, would
+          follow suit.
+        </p>
+        <p>
+          To size the opportunity, I dug into how many professional creators
+          we actually had on the platform, defining them as users with
+          50,000 or more followers on any single account, or over 100,000
+          across multiple accounts.
+        </p>
+        <aside class="post__todo">
+          Add: how many you found, and what share of the base that was.
+        </aside>
+        <p>
+          The pain point underneath was simple. Ad revenue and brand
+          sponsorships are rented income; the platform and the sponsor set
+          the terms. Selling your own products or your own time is how a
+          creator turns an audience into a business they own.
+        </p>
+      </div>
+
+      <!-- ── IMAGE: two phone mockups side-by-side ── -->
+      <!--
+        Placeholder: two of the Bio Sites persona templates paired to
+        suggest range — "here's a food creator, here's a lifestyle
+        creator." Swap for real side-by-side comparisons when available.
+      -->
+      <div class="post__media">
+        <div class="post__media-grid">
+          <figure class="post__media--frame" style="background: linear-gradient(135deg, #f7e9d8 0%, #efd9bc 100%); margin: 0; padding: 36px 16px; border-radius: 16px; display:flex; justify-content:center;">
+            <img
+              src="https://static.biosites.com/frontsitev2/images/SlidingCarousel/persona-food-content-creator.webp"
+              alt="A Bio Sites template for a food content creator — warm tones, product tiles, and a 'buy the guide' button."
+              style="max-width: 260px; border: 0; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.15);"
+            />
+          </figure>
+          <figure class="post__media--frame" style="background: linear-gradient(135deg, #e9e1f5 0%, #d6cde8 100%); margin: 0; padding: 36px 16px; border-radius: 16px; display:flex; justify-content:center;">
+            <img
+              src="https://static.biosites.com/frontsitev2/images/SlidingCarousel/persona-lifestyle-content-creator.webp"
+              alt="A Bio Sites template for a lifestyle content creator — soft pinks and blues, with a 'book a session' call to action."
+              style="max-width: 260px; border: 0; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.15);"
+            />
+          </figure>
+        </div>
+        <figcaption class="post__caption" style="max-width: 680px;">
+          Bio Sites pages set up for two different kinds of selling —
+          digital downloads on the left, bookable time on the right. We
+          built for the professionals first; the tooling then scaled down
+          cleanly to anyone else.
+        </figcaption>
+      </div>
+
+      <div class="post__prose">
+
+        <h2>Choosing the lightest ways to earn</h2>
+        <p>
+          Bio Stores came down to three things: selling digital products,
+          selling your time, and a suite of tools to send drip campaigns,
+          run marketing, and do outreach to customers.
+        </p>
+        <p>
+          We picked those deliberately. Each one had a clear upgrade path
+          into the rest of Squarespace, which mattered because the business
+          goal was not only to drive GMV on Bio Sites, but to upsell
+          creators into Squarespace's other tools as their businesses grew.
+        </p>
+        <p>
+          We cut physical products, memberships, and courses. We wanted
+          the lightest lift: gateway monetization strategies that could
+          help a creator earn their first dollars beyond ad spend and
+          brand deals, without asking them to run an inventory, a
+          community, or a curriculum first.
+        </p>
+        <p>
+          Tips we already had. But tips aren't really a professional-grade
+          way to make money. They're an aspiring creator's tool, and
+          potentially a gateway for them. Bio Stores was the step after
+          tips.
+        </p>
+
+        <h2>Building on Squarespace instead of around it</h2>
+        <p>
+          We considered building everything ourselves. It would have been
+          faster. Our own Stripe instance, our own systems, no waiting on
+          anyone else's roadmap.
+        </p>
+        <p>
+          But building on top of Squarespace's existing systems — Squarespace
+          Payments instead of our own payment stack, and the commerce,
+          scheduling, and marketing infrastructure already there — meant
+          we could capture more revenue and GMV, and make upselling into
+          those products feel like a natural next step instead of a
+          migration.
+        </p>
+        <p>
+          The tradeoff was time and negotiation. Tying into existing
+          systems took a few months, and a lot of my job became brokering
+          partnerships across teams: getting support, getting onto other
+          teams' roadmaps, and keeping our work moving through systems we
+          didn't own.
+        </p>
+        <p>
+          That was the right trade. Speed would have given us a store.
+          Building on Squarespace gave creators a path from a free bio page
+          to a full business.
+        </p>
+      </div>
+
+      <!-- ── IMAGE: wellness/beauty template as section break ── -->
+      <figure class="post__media post__media--frame" style="background: linear-gradient(135deg, #e5efe8 0%, #cbddd0 100%);">
+        <img
+          src="https://static.biosites.com/frontsitev2/images/SlidingCarousel/persona-health-wellness.webp"
+          alt="A Bio Sites template for a health and wellness creator — calming grey palette, with product tiles and a book-now button."
+        />
+      </figure>
+      <figcaption class="post__caption" style="max-width: 680px;">
+        A wellness creator's Bio Site: digital guides stacked under
+        bookable time. The checkout flow is powered by Squarespace
+        Payments — the same rails that run on full Squarespace stores.
+      </figcaption>
+
+      <div class="post__prose">
+
+        <h2>Drawing the line between free and paid</h2>
+        <p>
+          The biggest contention was where to draw the line: at what point
+          do we cap what a creator can do for free, to upsell them into
+          Squarespace?
+        </p>
+        <p>
+          Bio Sites was a free product. Squarespace itself is a trial, then
+          a subscription. If we made Bio Stores too capable, we risked
+          cannibalizing our own core business — giving away, for free, what
+          Squarespace charged for. If we capped it too early, creators would
+          never sell enough to feel the pull to upgrade.
+        </p>
+        <aside class="post__todo">
+          Add: one or two concrete examples of where you drew that line —
+          what stayed free, what required a paid plan, and how you decided.
+        </aside>
+        <p>
+          The principle we worked from was that the cap should arrive at
+          the moment of success, not before it. Let a creator prove they
+          can sell. Then make the upgrade the obvious way to sell more.
+        </p>
+
+        <h2>What happened</h2>
+        <p>
+          Bio Stores shipped in the spring of 2025, and all of these ways
+          to sell are still available on Bio Sites today.
+        </p>
+        <p>
+          Thousands of creators became sellers on the platform, where
+          before most were selling only through affiliate links or on
+          other platforms. And we saw a double-digit percentage increase
+          in creators upsold into Squarespace products — buying domains,
+          or premium subscriptions for scheduling and websites.
+        </p>
+        <p>
+          Sarah's freezer meal guide is the version of that I remember
+          best. Not because it was the biggest store, but because it was
+          a first product: one PDF, made from knowledge she was already
+          giving away in her content, sold to an audience she had already
+          built.
+        </p>
+
+        <h2>What it taught me</h2>
+        <aside class="post__todo">
+          Draft closing — edit into your own words.
+        </aside>
+        <p>
+          The link in bio was never really about links. It was the one
+          piece of internet a creator fully controlled, pointed to from
+          every platform they rented attention on. Giving that page a
+          cash register changed what it was for.
+        </p>
+        <p>
+          It also taught me that building for the most serious users first
+          is a growth strategy, not just a product one. Professionals set
+          the pattern. Everyone aspiring to be one follows it.
+        </p>
+      </div>
+
+      <!-- ── FOOTER ── -->
+      <footer class="post__footer">
+        <a href="../">← Back to work</a>
+        <!--
+          Placeholder for a "next case study" link. Uncomment and point
+          at the next slug when a second case study exists.
+        -->
+        <!-- <a href="./next-slug.html">Next project →</a> -->
+      </footer>
+    </article>
+
+    <!--
+      Reuses the same theme toggle logic as the main site — it picks up
+      every .theme-toggle on the page, including the one in our header.
+    -->
+    <script src="../theme.js"></script>
+  </body>
+</html>

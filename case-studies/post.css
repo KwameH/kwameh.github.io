@@ -1,0 +1,418 @@
+/*
+  post.css — Case-study / long-form post styling.
+
+  Layout model:
+    A single, left-aligned reading column (max ~720px for body copy,
+    wider for the hero + inline images). This file lives inside
+    /case-studies/ and is layered ON TOP OF ../styles.css so we inherit
+    the site-wide theme tokens (--bg, --text, --tile-bg, --radius, etc.)
+    and the FOUC-prevention dark-mode bootstrap in index.html.
+
+  Why a dedicated stylesheet (vs. extending styles.css):
+    The main site is a bento-grid landing page. Case-study pages are
+    a different content shape — long-form, serif-heavy, single-column.
+    Keeping them in their own file prevents the grid rules from leaking
+    into reading pages and vice versa.
+
+  Visual reference:
+    Tanner Christensen's case studies (tannerchristensen.com/work/*).
+    Characteristics we're mimicking:
+      - Modest top header: small sans-serif name + nav
+      - Tiny muted "eyebrow" line above the title ("Company · Year")
+      - Massive serif H1
+      - Horizontal rule divider
+      - Two-column "facts" block (My role / Outcome) under the title
+      - Big inline images with italic serif captions
+      - Comfortable serif body (Charter is the Mac system book serif)
+*/
+
+/* ---------- 1. Page-level resets for reading pages ---------- */
+
+/*
+  Override the bento grid's background flow for the post page. The
+  index.html <body> has no inner padding — the .bento grid supplies its
+  own gap. A post page needs breathing room on the sides, so we give
+  <body> the padding instead.
+*/
+body.post-page {
+  background: var(--bg);
+  color: var(--text);
+  /* Use a warmer book serif for long reading. Charter is a system
+     font on macOS (and ships with iOS). The fallbacks are other
+     well-hinted book serifs. Georgia is the universal safety net. */
+  font-family: Charter, "Iowan Old Style", "Palatino Linotype", Palatino,
+               Georgia, serif;
+  /* Slightly taller body line-height for readability. */
+  line-height: 1.6;
+  /* Smooth the serif on macOS retina — OS-level, so this is a hint. */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 2. Top header (name + optional nav + theme toggle) ---------- */
+
+.post-header {
+  /* Match the body's horizontal padding so the name lines up visually
+     with the article column below. */
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 32px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  /* Sans for the chrome — only the article body is serif. This keeps
+     the brand mark consistent with the main site. */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica,
+               Arial, sans-serif;
+}
+
+.post-header__brand {
+  /* "Kwame Henderson" lockup, top-left. Links back home. */
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.post-header__brand:hover {
+  opacity: 0.7;
+}
+
+.post-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.post-header__nav a {
+  font-size: 15px;
+  color: var(--text);
+  text-decoration: none;
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+
+.post-header__nav a:hover {
+  opacity: 1;
+}
+
+/* The theme toggle in the header reuses the .theme-toggle component
+   from styles.css for the icon markup, but we re-pin and resize it
+   for this layout. */
+.post-header .theme-toggle {
+  position: static; /* undo the absolute positioning from styles.css */
+  width: 36px;
+  height: 36px;
+}
+
+/* ---------- 3. Article shell ---------- */
+
+.post {
+  /*
+    Wider than the body column so hero + inline images can breathe.
+    The body copy itself is constrained inside .post__prose below.
+  */
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 48px 32px 96px;
+}
+
+/* ---------- 4. Title block (eyebrow + H1 + rule + facts) ---------- */
+
+.post__eyebrow {
+  /* Small muted "Squarespace · 2024 — 2025" line that sits above the
+     H1 — the Tanner reference uses this pattern to anchor the piece. */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica,
+               Arial, sans-serif;
+  font-size: 15px;
+  color: var(--text-muted);
+  margin: 0 0 20px;
+  letter-spacing: 0.01em;
+}
+
+.post__title {
+  /* The signature large serif headline. We use a tight leading because
+     serif display type reads best when the letters can breathe side-to-
+     side rather than top-to-bottom. */
+  font-family: inherit; /* keeps the serif from .post-page */
+  font-size: clamp(36px, 5.5vw, 64px);
+  font-weight: 500; /* Charter at 500 has a book-print feel */
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin: 0;
+  max-width: 18ch; /* break the headline over 2–3 lines on wide screens */
+}
+
+.post__rule {
+  /* Thin rule separating the title block from the facts grid. Uses
+     the same tile-border color as the main site for consistency. */
+  border: 0;
+  border-top: 1px solid var(--tile-border);
+  margin: 40px 0 32px;
+}
+
+.post__facts {
+  /* Two columns on desktop, stacks on narrow screens. The grid auto-
+     balances the two blocks when their content is uneven. */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  margin-bottom: 72px;
+}
+
+.post__facts-group {
+  /* Each column: a tiny label on top, then a bold serif statement,
+     then an optional muted supporting sentence. */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.post__facts-label {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica,
+               Arial, sans-serif;
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.post__facts-headline {
+  /* The "Figma library complete"-style bold serif line. Set a hair
+     larger than body copy so it reads as a sub-headline. */
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+  letter-spacing: -0.005em;
+}
+
+.post__facts-supporting {
+  /* The muted sentence BELOW the headline ("The engineers had
+     started production implementation." in the reference). */
+  color: var(--text-muted);
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ---------- 5. Prose column (body copy) ---------- */
+
+.post__prose {
+  /*
+    The ACTUAL reading column. Narrower than the article shell so
+    inline images can span wider than the paragraphs beneath them.
+  */
+  max-width: 680px;
+}
+
+.post__deck {
+  /*
+    The subtitle that sits between the H1/facts block and the first
+    body paragraph ("Making Netflix emails feel like the stories
+    inside them" in the reference). Serif, medium-large, muted color.
+  */
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.3;
+  margin: 0 0 32px;
+  letter-spacing: -0.005em;
+}
+
+.post__prose p {
+  font-size: 19px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+.post__prose h2 {
+  /* Section headings. Half-step larger than the deck, bolder weight,
+     a little vertical air above to signal a new chapter. */
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 56px 0 24px;
+}
+
+.post__prose h3 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 32px 0 16px;
+}
+
+.post__prose strong {
+  font-weight: 600;
+}
+
+.post__prose em {
+  font-style: italic;
+}
+
+.post__prose a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* ---------- 6. Inline media (images + captions) ---------- */
+
+.post__media {
+  /*
+    A section break that is wider than the prose column. We pull it
+    out beyond the prose's max-width with a negative margin so the
+    image has the "wide" treatment from the reference. On narrow
+    screens the padding on .post keeps it from running to the edge.
+  */
+  margin: 56px 0;
+  /* Let the image span the full width of the article shell. */
+  max-width: none;
+}
+
+.post__media img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  /* A soft border so pale/white images don't dissolve into the bg. */
+  border: 1px solid var(--tile-border);
+}
+
+.post__media--frame {
+  /*
+    For phone-mockup template shots: pad the image with a colored
+    background so the mockup sits inside a cinematic card rather than
+    floating on the page. The background colors are set per-image via
+    an inline style attribute (so each shot can have its own hue).
+  */
+  padding: 48px 24px;
+  border-radius: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.post__media--frame img {
+  /* Inside a framed card, the image itself drops the border + corners
+     because the frame provides the chrome. */
+  max-width: 320px;
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.18);
+}
+
+.post__media-grid {
+  /* A small grid for pairing two phone mockups side-by-side. */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.post__caption {
+  /* Italic serif caption underneath each image. Muted so it reads as
+     secondary context rather than body copy. */
+  font-size: 15px;
+  font-style: italic;
+  color: var(--text-muted);
+  margin: 16px 0 0;
+  line-height: 1.5;
+}
+
+/* ---------- 7. Editorial TODO callouts ---------- */
+
+.post__todo {
+  /*
+    For the "[Add: ...]" notes in the draft. Rendered as a visible
+    dashed callout so Kwame can spot the gaps and fill them in later.
+    Removed cleanly once replaced with real content.
+  */
+  display: block;
+  margin: 24px 0;
+  padding: 12px 16px;
+  border: 1px dashed var(--text-muted);
+  border-radius: 8px;
+  background: var(--tile-bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica,
+               Arial, sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.post__todo::before {
+  /* Tiny label so the purpose is clear even without the dashed
+     treatment — reads well in print/PDF exports too. */
+  content: "TODO · ";
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- 8. Footer (next / back navigation) ---------- */
+
+.post__footer {
+  margin-top: 96px;
+  padding-top: 32px;
+  border-top: 1px solid var(--tile-border);
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica,
+               Arial, sans-serif;
+  font-size: 16px;
+}
+
+.post__footer a {
+  color: var(--text);
+  text-decoration: none;
+  opacity: 0.75;
+  transition: opacity 0.15s ease;
+}
+
+.post__footer a:hover {
+  opacity: 1;
+}
+
+/* ---------- 9. Responsive ---------- */
+
+@media (max-width: 720px) {
+  .post-header {
+    padding: 20px 20px 0;
+  }
+
+  .post {
+    padding: 32px 20px 64px;
+  }
+
+  .post__facts {
+    /* Stack the two columns at narrow widths. */
+    grid-template-columns: 1fr;
+    gap: 32px;
+    margin-bottom: 48px;
+  }
+
+  .post__prose p,
+  .post__prose {
+    font-size: 17px;
+  }
+
+  .post__deck {
+    font-size: 22px;
+  }
+
+  .post__prose h2 {
+    font-size: 24px;
+    margin-top: 40px;
+  }
+
+  .post__media--frame {
+    padding: 24px 12px;
+  }
+
+  .post__media-grid {
+    /* Stack paired mockups at narrow widths too. */
+    grid-template-columns: 1fr;
+  }
+}
