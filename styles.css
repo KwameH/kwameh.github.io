@@ -860,6 +860,13 @@ body {
   padding: 0;
   align-self: start;
   min-height: 0;
+  /* Flex layout: record is absolutely positioned (doesn't participate),
+     content is a flex child pushed to the bottom. Keeps the text from
+     being cut off even when the tile is short — the content area sizes
+     to its own content. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 /* Vinyl wrapper — square, 100% of tile width, positioned so the record's
@@ -878,64 +885,56 @@ body {
   pointer-events: none;
 }
 .vinyl__disc {
+  /* The entire disc is the album art — no separate black vinyl ring
+     around a smaller center label. Grooves overlay on top of the art
+     for texture; a tiny spindle hole marks the center. */
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at center,
-      #141414 0%,
-      #0a0a0a 55%,
-      #050505 100%);
+  overflow: hidden;
+  background: #0a0a0a; /* fallback tone while art loads */
   animation: vinyl-spin 8s linear infinite;
   transform-origin: center;
-  /* Subtle inner shine so the record doesn't read as a flat black disc. */
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    inset 0 20px 40px rgba(255, 255, 255, 0.02);
-}
-.vinyl__grooves {
-  /* Concentric faint rings — the "grooves" of the record. Painted with
-     repeating-radial-gradient so no DOM nodes per line. */
-  position: absolute;
-  inset: 6%;
-  border-radius: 50%;
-  background:
-    repeating-radial-gradient(circle at center,
-      rgba(255, 255, 255, 0.025) 0px,
-      rgba(255, 255, 255, 0.025) 1px,
-      transparent 1px,
-      transparent 5px);
-  pointer-events: none;
-}
-.vinyl__label {
-  /* The colored center label — gets the album art painted onto it. */
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 34%;
-  aspect-ratio: 1 / 1;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  overflow: hidden;
-  background: #e8e4df;
-  z-index: 1;
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 .vinyl__art {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  border-radius: 50%;
+}
+.vinyl__grooves {
+  /* Concentric faint rings painted on top of the album art — no DOM
+     nodes per line. mix-blend-mode multiplies against the art so the
+     grooves read on any color. */
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at center,
+      rgba(0, 0, 0, 0.22) 0px,
+      rgba(0, 0, 0, 0.22) 1px,
+      transparent 1px,
+      transparent 6px);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 1;
 }
 .vinyl__spindle {
-  /* Center hole — tiny dark dot on top of the label. */
+  /* Center hole — small black dot on top of everything. */
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 5%;
+  width: 7%;
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: #050505;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
   z-index: 2;
 }
 @keyframes vinyl-spin {
@@ -943,22 +942,29 @@ body {
   to   { transform: rotate(360deg); }
 }
 
-/* Text content — pinned to the bottom half of the tile so it never
-   collides with the record's visible lower half. */
+/* Text content — a flex child of .tile--vinyl, pushed to the bottom by
+   the tile's justify-content:flex-end. Sizes to its own content rather
+   than to a fixed inset, so the title never gets cropped off the
+   bottom edge of the tile. The subtle top gradient keeps text legible
+   if a tall song title ever reaches up into the record's visible area. */
 .vinyl__content {
-  position: absolute;
-  inset: 56% 20px 22px;
+  position: relative;
   z-index: 2;
+  padding: 24px 12px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
+  gap: 4px;
   text-align: center;
-  gap: 8px;
+  background: linear-gradient(
+    to top,
+    var(--tile-bg) 60%,
+    rgba(246, 245, 244, 0) 100%
+  );
 }
 .vinyl__artist {
   margin: 0;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--text-muted);
   letter-spacing: 0.02em;
@@ -966,10 +972,11 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.3;
 }
 .vinyl__title {
   margin: 0;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text);
   line-height: 1.2;
@@ -979,6 +986,7 @@ body {
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
+  word-break: break-word;
 }
 
 /* Equalizer glyph — four vertical bars that scale their height on a
