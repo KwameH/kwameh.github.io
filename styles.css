@@ -912,23 +912,6 @@ body {
   display: block;
   border-radius: 50%;
 }
-.vinyl__grooves {
-  /* Concentric faint rings painted on top of the album art — no DOM
-     nodes per line. mix-blend-mode multiplies against the art so the
-     grooves read on any color. */
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background:
-    repeating-radial-gradient(circle at center,
-      rgba(0, 0, 0, 0.22) 0px,
-      rgba(0, 0, 0, 0.22) 1px,
-      transparent 1px,
-      transparent 6px);
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  z-index: 1;
-}
 .vinyl__spindle {
   /* Center hole — small black dot on top of everything. */
   position: absolute;
