@@ -24,12 +24,11 @@
 
         ┌───── hero 2x1 ─────┬─ social ─┬─ email ──┐
         │                    │          │          │
-        ├─ airbnb ─┬─── about 2x1 ─────┬──── tall ─┤
-        │          │                   │           │
-        ├─ flip ───┼── ecom ─┬── pm ───┤   (cont.) │
-        │          │         │         │           │
-        ├─── wide-cta 2x1 ───┬─ stack ─┬─ theme ───┤
-        └────────────────────┴─────────┴───────────┘
+        ├─ airbnb ─┬─ shop ──┬─ about ──┬── tall ──┤
+        │          │         │          │          │
+        ├─ vinyl ──┤  (ecom  ├── pm ────┤  (cont.) │
+        │ (square) │ spans)  │          │          │
+        └──────────┴─────────┴──────────┴──────────┘
 */
 
 /* ---------- 1. Theme tokens ---------- */
@@ -109,8 +108,8 @@ body {
   grid-auto-rows: minmax(170px, auto);
   grid-template-areas:
     "heroimg   herotext  social    email"
-    "airbnbimg about     about     tallcta"
-    "flipimg   ecomimg   pm        tallcta";
+    "airbnbimg ecomimg   about     tallcta"
+    "vinyl     ecomimg   pm        tallcta";
   gap: var(--gap);
   /* Image no longer extends above the row (it fills the grid cell), so
      the extra bleed room on top isn't needed — just normal padding. */
@@ -127,7 +126,7 @@ body {
 .tile--airbnb    { grid-area: airbnbimg; }
 .tile--about     { grid-area: about; }
 .tile--tall-cta  { grid-area: tallcta; }
-.tile--flipping  { grid-area: flipimg; }
+.tile--vinyl     { grid-area: vinyl; }
 .tile--ecommerce { grid-area: ecomimg; }
 .tile--pm        { grid-area: pm; }
 
@@ -142,9 +141,9 @@ body {
     grid-template-areas:
       "heroimg   herotext"
       "social    email"
-      "airbnbimg flipimg"
+      "airbnbimg vinyl"
       "ecomimg   pm"
-      "about     about"
+      "ecomimg   about"
       "tallcta   tallcta";
   }
 }
@@ -166,7 +165,7 @@ body {
   .tile--airbnb,
   .tile--about,
   .tile--tall-cta,
-  .tile--flipping,
+  .tile--vinyl,
   .tile--ecommerce,
   .tile--pm {
     grid-area: auto;
@@ -827,3 +826,199 @@ body {
 .theme-toggle__icon--moon { display: block; }
 [data-theme="dark"] .theme-toggle__icon--sun { display: block; }
 [data-theme="dark"] .theme-toggle__icon--moon { display: none; }
+
+/* --- VINYL (now-playing) TILE ---
+   Square cream tile with a black vinyl record that bleeds in from the
+   top — only its lower half is visible, matching the hero-image bleed
+   pattern. Album art fills the record's center label. The record spins
+   continuously; a small equalizer glyph below the record animates.
+   Data is wired up in now-playing.js.
+
+   Layout:
+     .tile--vinyl has aspect-ratio 1/1 so at ~290px column width on
+     desktop it becomes ~290×290; row 3 grows to match. A ::before
+     pseudo-element provides the visible cream card (so the record can
+     sit visually ABOVE the tile's top edge without the tile itself
+     needing to be overflow:visible-plus-background-painted). The .vinyl
+     wrapper positions the record so its CENTER sits at the tile's top
+     edge, which means exactly the bottom half is visible inside the
+     tile. .vinyl__disc is the spinning layer — only this element
+     rotates, so the ::label (album art) sits on it and rotates with it. */
+.tile--vinyl {
+  aspect-ratio: 1 / 1;
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  /* Baseline min-height for the super-narrow viewports where
+     aspect-ratio produces a tiny square (override is in the mobile
+     breakpoint further down). */
+  min-height: 240px;
+}
+.tile--vinyl::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tile-bg);
+  border: 1px solid var(--tile-border);
+  border-radius: var(--radius);
+  z-index: 0;
+}
+
+/* Vinyl wrapper — same width as the tile, square aspect, positioned so
+   the record's center aligns with the tile's top edge. Not animated
+   (keeps the translate transform static so the spin on .vinyl__disc
+   rotates cleanly around its own center). */
+.vinyl {
+  position: absolute;
+  top: -50%;
+  left: 50%;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
+}
+.vinyl__disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center,
+      #141414 0%,
+      #0a0a0a 55%,
+      #050505 100%);
+  animation: vinyl-spin 8s linear infinite;
+  transform-origin: center;
+  /* Subtle inner shine so the record doesn't read as a flat black disc. */
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 20px 40px rgba(255, 255, 255, 0.02);
+}
+.vinyl__grooves {
+  /* Concentric faint rings — the "grooves" of the record. Painted with
+     repeating-radial-gradient so no DOM nodes per line. */
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at center,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 5px);
+  pointer-events: none;
+}
+.vinyl__label {
+  /* The colored center label — gets the album art painted onto it. */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e8e4df;
+  z-index: 1;
+}
+.vinyl__art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.vinyl__spindle {
+  /* Center hole — tiny dark dot on top of the label. */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #050505;
+  z-index: 2;
+}
+@keyframes vinyl-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Text content — pinned to the bottom half of the tile so it never
+   collides with the record's visible lower half. */
+.vinyl__content {
+  position: absolute;
+  inset: 56% 20px 22px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  gap: 8px;
+}
+.vinyl__artist {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vinyl__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Equalizer glyph — four vertical bars that scale their height on a
+   staggered loop. Gives the tile a "something is playing" feel without
+   needing live audio state. */
+.equalizer {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+}
+.equalizer__bar {
+  display: block;
+  width: 3px;
+  background: var(--text);
+  border-radius: 1px;
+  animation: equalize 1.1s ease-in-out infinite;
+}
+.equalizer__bar:nth-child(1) { animation-delay: 0s;    }
+.equalizer__bar:nth-child(2) { animation-delay: 0.22s; }
+.equalizer__bar:nth-child(3) { animation-delay: 0.44s; }
+.equalizer__bar:nth-child(4) { animation-delay: 0.11s; }
+@keyframes equalize {
+  0%, 100% { height: 25%; }
+  50%      { height: 100%; }
+}
+
+/* Tablet (≤1024px): the vinyl cell becomes much larger (half-viewport
+   square). That's intentional — the layout places it beside the Airbnb
+   tile and the extra chunkiness reads well there. No overrides needed. */
+
+/* Mobile (≤640px): the single-column grid would make the vinyl tile
+   full-viewport-width AND height, which is too much. Drop the square
+   aspect ratio and let it be a comfortable 320px tall. */
+@media (max-width: 640px) {
+  .tile--vinyl {
+    aspect-ratio: auto;
+    min-height: 320px;
+  }
+}

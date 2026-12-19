@@ -10,13 +10,11 @@
 
       ┌───── HERO 2×1 ─────┐  SOCIAL  EMAIL
       │                    │
-      ├────┬─── ABOUT 2×1 ─┬───────┬─── TALL ─┐
-      │AIR │               │       │          │
-      ├────┼────┬──────────┤   PM  │   CTA    │
-      │FLIP│ECOM│          │       │          │
-      ├────┴────┴──────────┴───────┴──────────┘
-      ├────── WIDE CTA 2×1 ────┬ STACK  THEME
-      └────────────────────────┴───────┬──────┘
+      ├────┬──────┬──────── ABOUT ┬─── TALL ─┐
+      │AIR │ SHOP │               │          │
+      ├────┤      ┬───────┬───────┤   CTA    │
+      │VYL │      │  PM   │       │          │
+      └────┴──────┴───────┴───────┴──────────┘
 
   Contents are still placeholders (TODO: real URLs, real photos, real
   taglines). Image-slot tiles use a subtle flat cream placeholder — no
@@ -317,14 +315,37 @@
         </span>
       </a>
 
-      <!-- ─── FLIPPING IMAGE TILE (1×1) ──────────────────────── -->
-      <a class="tile tile--image tile--flipping" href="#" aria-label="Flipping business">
-        <div class="tile__image-frame" aria-hidden="true"></div>
-        <div class="tile__image-overlay">
-          <p class="tile__label">Side hustle</p>
-          <p class="tile__heading tile__heading--small">Flipping</p>
+      <!-- ─── VINYL NOW-PLAYING TILE (1×1 square) ──────────── -->
+      <!--
+        Shows my most recently played track on Apple Music (via Last.fm
+        scrobbling, public RSS feed). Vinyl rotates continuously, the
+        equalizer glyph animates. Data is fetched client-side by
+        now-playing.js. No API key — the RSS feed is public and a free
+        CORS proxy (allorigins) passes the request through so the browser
+        can read it. If any fetch fails the tile stays in its loading
+        state; nothing else on the page breaks.
+      -->
+      <section class="tile tile--vinyl" aria-label="Now playing on Apple Music">
+        <div class="vinyl" aria-hidden="true">
+          <div class="vinyl__disc">
+            <div class="vinyl__grooves"></div>
+            <div class="vinyl__label">
+              <img class="vinyl__art" src="" alt="" />
+            </div>
+            <div class="vinyl__spindle"></div>
+          </div>
         </div>
-      </a>
+        <div class="vinyl__content">
+          <div class="equalizer" aria-hidden="true">
+            <span class="equalizer__bar"></span>
+            <span class="equalizer__bar"></span>
+            <span class="equalizer__bar"></span>
+            <span class="equalizer__bar"></span>
+          </div>
+          <p class="vinyl__artist">—</p>
+          <p class="vinyl__title">Loading…</p>
+        </div>
+      </section>
 
       <!-- ─── ECOMMERCE IMAGE TILE (1×1) ─────────────────────── -->
       <a class="tile tile--image tile--ecommerce" href="#" aria-label="Online store">
@@ -355,5 +376,6 @@
     </main>
 
     <script src="theme.js"></script>
+    <script defer src="now-playing.js"></script>
   </body>
 </html>
