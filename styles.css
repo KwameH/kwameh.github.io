@@ -887,16 +887,21 @@ body {
 .vinyl__disc {
   /* The entire disc is the album art — no separate black vinyl ring
      around a smaller center label. Grooves overlay on top of the art
-     for texture; a tiny spindle hole marks the center. */
+     for texture; a tiny spindle hole marks the center.
+
+     The fallback background (#2a2a2a) is deliberately mid-gray rather
+     than pure black so the disc stays visually distinct from the
+     dark-mode tile background (#1a1a1a) even before the album art
+     loads or when it 404s. */
   position: absolute;
   inset: 0;
   border-radius: 50%;
   overflow: hidden;
-  background: #0a0a0a; /* fallback tone while art loads */
+  background: #2a2a2a;
   animation: vinyl-spin 8s linear infinite;
   transform-origin: center;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 .vinyl__art {
   position: absolute;
