@@ -85,6 +85,7 @@
   var previewUrl = null;
   var itunesArtFallback = null;
   var accentCandidates = [];
+  var lastAccentIndex = -1;
 
   function pickLargestArt(images) {
     if (!Array.isArray(images)) return null;
@@ -128,29 +129,53 @@
     artEl.src = url;
   }
 
-  // Sample a downscaled copy of the art and collect pixels that read as
-  // reasonably vibrant: not too dark, not too washed-out, not grayscale.
-  // The list gets picked from at random on each hover.
+  // Sample a downscaled copy of the art and collect VISUALLY DIFFERENT
+  // candidate colors. We bucket on TWO axes at once — hue (8 slices
+  // around the color wheel) AND brightness (3 tiers: dark / mid /
+  // light) — so even a near-monochromatic cover (say, mostly rust)
+  // still yields a dark-rust / mid-rust / light-rust triad instead of
+  // collapsing to one near-duplicate color. Up to 8×3 = 24 distinct
+  // cells; one pixel representative per cell, picked by the highest
+  // saturation seen in that cell.
   function extractAccentCandidates() {
     var canvas = document.createElement("canvas");
-    var size = 40;
+    var size = 48;
     canvas.width = size;
     canvas.height = size;
     var ctx = canvas.getContext("2d");
     try {
       ctx.drawImage(artEl, 0, 0, size, size);
       var data = ctx.getImageData(0, 0, size, size).data;
-      var out = [];
+      var HUE_BUCKETS = 8;
+      var BRIGHT_TIERS = 3;
+      var cells = new Array(HUE_BUCKETS * BRIGHT_TIERS);
       for (var i = 0; i < data.length; i += 4) {
         var r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
         if (a < 200) continue;
         var max = Math.max(r, g, b);
         var min = Math.min(r, g, b);
+        if (max === min) continue; // pure grayscale, skip
         var brightness = (r + g + b) / 3;
-        var sat = max === 0 ? 0 : (max - min) / max;
-        if (brightness > 60 && brightness < 215 && sat > 0.3) {
-          out.push([r, g, b]);
+        var sat = (max - min) / max;
+        // Looser filters than before — we lean on bucketing for variety
+        // rather than filtering heavily upfront.
+        if (brightness < 40 || brightness > 230 || sat < 0.2) continue;
+        var d = max - min;
+        var hue;
+        if (max === r)       hue = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+        else if (max === g)  hue = ((b - r) / d + 2) * 60;
+        else                 hue = ((r - g) / d + 4) * 60;
+        var hueBucket = Math.floor(hue / (360 / HUE_BUCKETS)) % HUE_BUCKETS;
+        var brightTier = brightness < 100 ? 0 : brightness < 170 ? 1 : 2;
+        var key = hueBucket * BRIGHT_TIERS + brightTier;
+        var score = sat;
+        if (!cells[key] || cells[key].score < score) {
+          cells[key] = { rgb: [r, g, b], score: score };
         }
+      }
+      var out = [];
+      for (var k = 0; k < cells.length; k++) {
+        if (cells[k]) out.push(cells[k].rgb);
       }
       return out;
     } catch (e) {
@@ -161,6 +186,7 @@
 
   artEl.addEventListener("load", function () {
     accentCandidates = extractAccentCandidates();
+    lastAccentIndex = -1;
   });
 
   // On image error, try the iTunes art once as a last-ditch fallback.
@@ -202,15 +228,24 @@
   }
 
   tile.addEventListener("mouseenter", function () {
-    // Pick a fresh random accent each hover — dynamic feel.
+    // Pick a fresh random accent each hover. Reject repeats of the most
+    // recent pick so the color actually looks different hover to hover.
     if (accentCandidates.length) {
-      var pick =
-        accentCandidates[Math.floor(Math.random() * accentCandidates.length)];
+      var idx;
+      if (accentCandidates.length === 1) {
+        idx = 0;
+      } else {
+        do {
+          idx = Math.floor(Math.random() * accentCandidates.length);
+        } while (idx === lastAccentIndex);
+      }
+      lastAccentIndex = idx;
+      var pick = accentCandidates[idx];
       tile.style.setProperty("--eq-color", "rgb(" + pick.join(",") + ")");
     }
-    // Start the 30s preview from the top — unless a click already
-    // initiated playback (in which case leave it alone, so hover doesn't
-    // restart from zero mid-listen).
+    // Start the 30s preview from where we last paused — unless a click
+    // already initiated playback (in which case leave it alone, so
+    // hover doesn't restart mid-listen).
     if (!playingFromClick) startPreview();
   });
 
