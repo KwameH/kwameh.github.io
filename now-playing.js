@@ -288,11 +288,9 @@
     }
   });
 
-  // Playback lock: true when the current play was started by a click
-  // (rather than a hover). Click-started playback should NOT auto-pause
-  // on mouseleave — the click is an explicit "listen to this" action.
-  // Hover-started playback still pauses on leave as before.
-  var playingFromClick = false;
+  // Rule: music only plays while the pointer is over the tile (or, for
+  // keyboard users, while it has focus). Hover and click can both START
+  // it, but leaving always stops it, however it was started.
 
   function startPreview() {
     if (!previewUrl) return;
@@ -333,32 +331,21 @@
       var pick = accentCandidates[idx];
       tile.style.setProperty("--eq-color", "rgb(" + pick.join(",") + ")");
     }
-    // Start the 30s preview from where we last paused — unless a click
-    // already initiated playback (in which case leave it alone, so
-    // hover doesn't restart mid-listen).
-    if (!playingFromClick) startPreview();
+    // Start the 30s preview from where we last paused.
+    startPreview();
   });
 
   tile.addEventListener("mouseleave", function () {
-    // Only pause hover-initiated plays; click-locked plays keep going
-    // until they end naturally or the user clicks again to pause.
-    if (!playingFromClick) stopPreview();
+    // Always stop on leave — click-started plays included.
+    stopPreview();
   });
 
-  // Click toggles play/pause explicitly and sets the lock. A click is a
-  // reliable user gesture across every browser (where hover alone isn't
-  // always), so this doubles as the fallback trigger when the autoplay
-  // policy blocks the hover's first play() call.
+  // Click toggles play/pause while hovering. A click is a reliable user
+  // gesture in every browser (hover alone isn't), so it's the fallback
+  // when the autoplay policy blocks the hover's first play() call.
   function handleClickToggle() {
-    if (!audio.paused && playingFromClick) {
-      // Already click-playing → pause and release the lock.
-      stopPreview();
-      playingFromClick = false;
-    } else {
-      // Paused OR hover-playing → start fresh and lock.
-      startPreview();
-      playingFromClick = true;
-    }
+    if (audio.paused) startPreview();
+    else stopPreview();
   }
 
   tile.addEventListener("click", handleClickToggle);
@@ -373,11 +360,13 @@
     }
   });
 
-  // When the 30-second preview ends naturally, release the click lock
-  // and reset playback position so the NEXT hover/click starts from
-  // the top (otherwise it would sit at the end and do nothing).
+  // Keyboard equivalent of mouseleave: tabbing away stops the music.
+  tile.addEventListener("blur", stopPreview);
+
+  // When the 30-second preview ends naturally, reset playback position
+  // so the NEXT hover/click starts from the top (otherwise it would sit
+  // at the end and do nothing).
   audio.addEventListener("ended", function () {
-    playingFromClick = false;
     audio.currentTime = 0;
   });
 
@@ -423,7 +412,6 @@
         accentCandidates = [];
         setNoPreview(false);
         stopPreview();
-        playingFromClick = false;
 
         artistEl.textContent = artist;
         titleEl.textContent = name;
