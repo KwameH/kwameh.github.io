@@ -180,13 +180,24 @@
 
   function startPreview() {
     if (!previewUrl) return;
-    if (audio.src !== previewUrl) audio.src = previewUrl;
-    audio.currentTime = 0;
+    if (audio.src !== previewUrl) {
+      // New track: load its preview and start from the top. Setting src
+      // naturally resets currentTime to 0 so we don't need to assign it
+      // here — but we also haven't downloaded anything yet (preload is
+      // "none"), so the first play() on a new src has a small latency.
+      audio.src = previewUrl;
+    }
+    // Deliberately do NOT reset audio.currentTime — if the user hovered,
+    // paused by moving away, then hovers again, we resume from wherever
+    // we left off. That way the preview "picks up" across hovers until
+    // either the 30s ends or the track changes.
     var p = audio.play();
     if (p && p.catch) p.catch(function () {});
   }
 
   function stopPreview() {
+    // Just pause — do NOT reset currentTime, so the next startPreview
+    // on the same track resumes.
     audio.pause();
   }
 
@@ -238,9 +249,11 @@
   });
 
   // When the 30-second preview ends naturally, release the click lock
-  // so a later hover-only interaction can start a fresh play.
+  // and reset playback position so the NEXT hover/click starts from
+  // the top (otherwise it would sit at the end and do nothing).
   audio.addEventListener("ended", function () {
     playingFromClick = false;
+    audio.currentTime = 0;
   });
 
   function update() {
