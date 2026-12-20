@@ -41,6 +41,15 @@
   var titleEl = tile.querySelector(".vinyl__title");
   var artEl = tile.querySelector(".vinyl__art");
 
+  // Small "No preview" pill shown on hover when Apple has no 30s clip
+  // for the current song (brand-new releases, region-locked tracks…).
+  var hintEl = document.createElement("span");
+  hintEl.className = "vinyl__hint";
+  hintEl.textContent = "No preview available";
+  hintEl.setAttribute("aria-live", "polite");
+  tile.appendChild(hintEl);
+  function setNoPreview(on) { tile.classList.toggle("is-no-preview", on); }
+
   // Audio preview — created once, re-used across tracks. preload:"none"
   // so nothing is fetched until the first hover triggers play().
   var audio = new Audio();
@@ -83,6 +92,8 @@
   var lastKey = null;
   var currentReqId = 0;
   var previewUrl = null;
+  var previewExpires = false; // true for Deezer links (signed, ~15 min)
+  var previewFetchedAt = 0;
   var itunesArtFallback = null;
   var accentCandidates = [];
   var lastAccentIndex = -1;
@@ -103,25 +114,104 @@
     return null;
   }
 
-  function fetchItunes(artist, track) {
-    var params = new URLSearchParams({
-      term: artist + " " + track,
-      entity: "song",
-      limit: "1",
-    });
+  // Normalize for comparisons: lowercase, drop "(feat. …)" / "[…]" /
+  // " - Remastered" style suffixes, collapse punctuation and spaces.
+  function norm(str) {
+    return (str || "")
+      .toLowerCase()
+      .replace(/\s*[\(\[][^\)\]]*[\)\]]/g, "")
+      .replace(/\s+-\s+.*$/, "")
+      .replace(/\b(feat|ft)\.?\s.*$/, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+
+  function itunesSearch(term, limit) {
+    var params = new URLSearchParams({ term: term, entity: "song", limit: String(limit) });
     return fetch(ITUNES_SEARCH + "?" + params.toString())
       .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (data) {
-        var r = data && data.results && data.results[0];
-        if (!r) return null;
-        return {
-          previewUrl: r.previewUrl || null,
-          artwork: r.artworkUrl100
-            ? r.artworkUrl100.replace("100x100bb", "600x600bb")
-            : null,
-        };
-      })
-      .catch(function () { return null; });
+      .then(function (data) { return (data && data.results) || []; })
+      .catch(function () { return []; });
+  }
+
+  // Find the right song on Apple, not just the first hit. Try
+  // "artist + clean title" first, then the artist's catalog, and only
+  // accept a result whose artist AND title actually match — better to
+  // play nothing than the wrong song.
+  function fetchItunes(artist, track) {
+    var wantArtist = norm(artist);
+    var wantTitle = norm(track);
+    function pick(results) {
+      for (var i = 0; i < results.length; i++) {
+        var r = results[i];
+        var a = norm(r.artistName);
+        var t = norm(r.trackName);
+        var artistOk = a.indexOf(wantArtist) !== -1 || wantArtist.indexOf(a) !== -1;
+        if (artistOk && t === wantTitle && r.previewUrl) return r;
+      }
+      return null;
+    }
+    function shape(r) {
+      return r && {
+        previewUrl: r.previewUrl || null,
+        artwork: r.artworkUrl100 ? r.artworkUrl100.replace("100x100bb", "600x600bb") : null,
+      };
+    }
+    return itunesSearch(artist + " " + norm(track), 10).then(function (results) {
+      var hit = pick(results);
+      if (hit) return shape(hit);
+      return itunesSearch(artist, 200).then(function (more) {
+        var hit2 = pick(more);
+        if (hit2) return shape(hit2);
+        // Apple's public search index misses plenty of songs (new
+        // releases especially). Deezer has far better coverage.
+        return fetchDeezer(artist, track);
+      });
+    });
+  }
+
+  // Deezer's API sends no CORS header, so we use its JSONP mode: inject
+  // a <script> that calls back into a one-off global function.
+  var jsonpSeq = 0;
+  function jsonp(url, timeoutMs) {
+    return new Promise(function (resolve) {
+      var name = "__npDeezer" + (++jsonpSeq);
+      var script = document.createElement("script");
+      var done = false;
+      function finish(data) {
+        if (done) return;
+        done = true;
+        delete window[name];
+        script.remove();
+        resolve(data);
+      }
+      window[name] = finish;
+      script.onerror = function () { finish(null); };
+      script.src = url + (url.indexOf("?") === -1 ? "?" : "&") + "output=jsonp&callback=" + name;
+      document.head.appendChild(script);
+      setTimeout(function () { finish(null); }, timeoutMs || 8000);
+    });
+  }
+
+  function fetchDeezer(artist, track) {
+    var wantArtist = norm(artist);
+    var wantTitle = norm(track);
+    var q = encodeURIComponent(artist + " " + norm(track));
+    return jsonp("https://api.deezer.com/search?limit=10&q=" + q).then(function (data) {
+      var list = (data && data.data) || [];
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        var a = norm(r.artist && r.artist.name);
+        var t = norm(r.title);
+        var artistOk = a.indexOf(wantArtist) !== -1 || wantArtist.indexOf(a) !== -1;
+        if (artistOk && t === wantTitle && r.preview) {
+          // Only the preview: Deezer's cover CDN has no CORS header,
+          // which would break the equalizer's color sampling.
+          return { previewUrl: r.preview, artwork: null, expires: true };
+        }
+      }
+      return null;
+    });
   }
 
   function setArt(url) {
@@ -304,7 +394,23 @@
         var name = track.name || "";
         if (!artist || !name) throw new Error("missing artist or name");
         var key = artist + "||" + name;
-        if (key === lastKey) return;
+        if (key === lastKey) {
+          // Same song still playing. Deezer preview links expire after
+          // ~15 min, so refresh one that's getting old (only while it
+          // isn't mid-play, so we never cut a listen short).
+          if (previewExpires && audio.paused && Date.now() - previewFetchedAt > 12 * 60 * 1000) {
+            var refreshId = currentReqId;
+            previewFetchedAt = Date.now();
+            fetchDeezer(artist, name).then(function (r) {
+              if (refreshId !== currentReqId || !r) return;
+              var resumeAt = audio.currentTime;
+              previewUrl = r.previewUrl;
+              audio.src = previewUrl;
+              audio.currentTime = resumeAt; // keep the pick-up-where-you-left-off behavior
+            });
+          }
+          return;
+        }
         lastKey = key;
         currentReqId++;
         var reqId = currentReqId;
@@ -312,8 +418,12 @@
         // Reset per-track state; new preview + new color candidates
         // will come in with the next iTunes response and art load.
         previewUrl = null;
+        previewExpires = false;
         itunesArtFallback = null;
         accentCandidates = [];
+        setNoPreview(false);
+        stopPreview();
+        playingFromClick = false;
 
         artistEl.textContent = artist;
         titleEl.textContent = name;
@@ -323,8 +433,11 @@
 
         fetchItunes(artist, name).then(function (result) {
           if (reqId !== currentReqId) return;
+          setNoPreview(!(result && result.previewUrl));
           if (!result) return;
           previewUrl = result.previewUrl;
+          previewExpires = !!result.expires;
+          previewFetchedAt = Date.now();
           itunesArtFallback = result.artwork;
           // If Last.fm didn't give us art (placeholder-skipped), use
           // Apple's instead.
