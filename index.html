@@ -140,7 +140,80 @@
         </button>
       </article>
 
-      <!-- ─── SOCIAL (1×1) ─────────────────────────────────────── -->
+      <!-- ─── WORK HISTORY CAROUSEL (1×1) ──────────────────────── -->
+      <!--
+        One slide per role. Swipe / drag horizontally, use the arrow keys
+        when focused, or click a dot. work.js handles the interaction.
+        Years and images are placeholders until real ones land.
+      -->
+      <section class="tile tile--work" aria-roledescription="carousel" aria-label="Work history" tabindex="0">
+        <div class="work__viewport">
+          <div class="work__track">
+            <article class="work__slide" role="group" aria-roledescription="slide" aria-label="1 of 5: Founder, Head of Product, Originalis">
+              <div class="work__head">
+                <h2 class="work__role">Founder, Head of Product</h2>
+                <p class="work__meta">Originalis <span aria-hidden="true">•</span> 20XX – Present</p>
+                <p class="work__blurb">Giving venture investors an AI analyst that turns scattered deal data into conviction.</p>
+              </div>
+              <div class="work__media">
+                <!-- Placeholder: swap for <img class="work__img" src="assets/work/originalis.jpg" alt="" /> -->
+                <div class="work__dots" aria-hidden="true"><span class="work__dot is-active"></span><span class="work__dot"></span><span class="work__dot"></span><span class="work__dot"></span><span class="work__dot"></span></div>
+                <div class="work__tags"><span class="work__tag">AI</span><span class="work__tag">Venture capital</span></div>
+              </div>
+            </article>
+            <article class="work__slide" role="group" aria-roledescription="slide" aria-label="2 of 5: Product Lead, Squarespace" aria-hidden="true">
+              <div class="work__head">
+                <h2 class="work__role">Product Lead</h2>
+                <p class="work__meta">Squarespace <span aria-hidden="true">•</span> 20XX – 20XX</p>
+                <p class="work__blurb">Turning a creator’s link-in-bio from a free business card into a place that makes money.</p>
+              </div>
+              <div class="work__media">
+                <!-- Placeholder: swap for <img class="work__img" src="assets/work/squarespace.jpg" alt="" /> -->
+                <div class="work__dots" aria-hidden="true"><span class="work__dot"></span><span class="work__dot is-active"></span><span class="work__dot"></span><span class="work__dot"></span><span class="work__dot"></span></div>
+                <div class="work__tags"><span class="work__tag">Creator economy</span><span class="work__tag">Commerce</span></div>
+              </div>
+            </article>
+            <article class="work__slide" role="group" aria-roledescription="slide" aria-label="3 of 5: Sr. PM, Five" aria-hidden="true">
+              <div class="work__head">
+                <h2 class="work__role">Sr. PM</h2>
+                <p class="work__meta">Five <span aria-hidden="true">•</span> 20XX – 20XX</p>
+                <p class="work__blurb">Placeholder: the problem Five solves, at a vision level, in one line.</p>
+              </div>
+              <div class="work__media">
+                <!-- Placeholder: swap for <img class="work__img" src="assets/work/five.jpg" alt="" /> -->
+                <div class="work__dots" aria-hidden="true"><span class="work__dot"></span><span class="work__dot"></span><span class="work__dot is-active"></span><span class="work__dot"></span><span class="work__dot"></span></div>
+                <div class="work__tags"><span class="work__tag">Placeholder</span></div>
+              </div>
+            </article>
+            <article class="work__slide" role="group" aria-roledescription="slide" aria-label="4 of 5: Sr. PM, Tumblr" aria-hidden="true">
+              <div class="work__head">
+                <h2 class="work__role">Sr. PM</h2>
+                <p class="work__meta">Tumblr <span aria-hidden="true">•</span> 20XX – 20XX</p>
+                <p class="work__blurb">Keeping the internet’s most creative corners expressive, weird, and community-owned.</p>
+              </div>
+              <div class="work__media">
+                <!-- Placeholder: swap for <img class="work__img" src="assets/work/tumblr.jpg" alt="" /> -->
+                <div class="work__dots" aria-hidden="true"><span class="work__dot"></span><span class="work__dot"></span><span class="work__dot"></span><span class="work__dot is-active"></span><span class="work__dot"></span></div>
+                <div class="work__tags"><span class="work__tag">Social</span><span class="work__tag">Community</span></div>
+              </div>
+            </article>
+            <article class="work__slide" role="group" aria-roledescription="slide" aria-label="5 of 5: Founder, Kanvas" aria-hidden="true">
+              <div class="work__head">
+                <h2 class="work__role">Founder</h2>
+                <p class="work__meta">Kanvas <span aria-hidden="true">•</span> 20XX – 20XX</p>
+                <p class="work__blurb">Making visual self-expression as fast as sending a text.</p>
+              </div>
+              <div class="work__media">
+                <!-- Placeholder: swap for <img class="work__img" src="assets/work/kanvas.jpg" alt="" /> -->
+                <div class="work__dots" aria-hidden="true"><span class="work__dot"></span><span class="work__dot"></span><span class="work__dot"></span><span class="work__dot"></span><span class="work__dot is-active"></span></div>
+                <div class="work__tags"><span class="work__tag">Creative tools</span><span class="work__tag">Mobile</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── SOCIAL (1×1, in the old email slot) ──────────────── -->
       <!--
         Compact 2×2 icon grid. Icons are inline SVGs so they inherit color
         via `currentColor` and respond to dark mode without extra assets.
@@ -171,37 +244,6 @@
         </div>
       </section>
 
-      <!-- ─── EMAIL COPY (1×1) ─────────────────────────────────── -->
-      <!--
-        Compact copy-to-clipboard button. theme.js wires the click. The
-        data-email attribute is the single source of truth (visible text
-        and clipboard payload both read from it).
-      -->
-      <button
-        class="tile tile--email email-copy"
-        data-email="hello@kwamehenderson.com"
-        type="button"
-        aria-label="Copy email address"
-      >
-        <p class="tile__label">Email</p>
-        <div class="email-copy__body">
-          <span class="email-copy__text">hello@kwamehenderson.com</span>
-          <svg
-            class="email-copy__icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.75"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="9" y="9" width="11" height="11" rx="2" />
-            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
-          </svg>
-        </div>
-        <span class="email-copy__status" aria-live="polite"></span>
-      </button>
 
       <!-- ─── AIRBNB IMAGE TILE (1×1) ─────────────────────────── -->
       <!--
@@ -386,5 +428,6 @@
 
     <script src="theme.js"></script>
     <script defer src="now-playing.js"></script>
+    <script defer src="work.js"></script>
   </body>
 </html>
