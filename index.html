@@ -342,20 +342,19 @@
 
       <!-- ─── VINYL NOW-PLAYING TILE (1×1 square) ──────────── -->
       <!--
-        Shows my most recently played track on Apple Music (via Last.fm
-        scrobbling, public RSS feed). Vinyl rotates continuously, the
-        equalizer glyph animates. Data is fetched client-side by
-        now-playing.js. No API key — the RSS feed is public and a free
-        CORS proxy (allorigins) passes the request through so the browser
-        can read it. If any fetch fails the tile stays in its loading
+        Shows my most recently played track on Apple Music (scrobbled to
+        Last.fm, read through a public no-key proxy). Hover plays a 30s
+        preview from Apple, falling back to Deezer. All client-side in
+        now-playing.js. If a fetch fails the tile stays in its loading
         state; nothing else on the page breaks.
       -->
       <section
         class="tile tile--vinyl"
-        aria-label="Now playing on Apple Music — click to play or pause the 30-second preview"
+        aria-label="Last played on Apple Music — hover or click to hear a 30-second preview"
         role="button"
         tabindex="0"
       >
+        <p class="tile__label vinyl__label">Last played</p>
         <div class="vinyl" aria-hidden="true">
           <div class="vinyl__disc">
             <!--
