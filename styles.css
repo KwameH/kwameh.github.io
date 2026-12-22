@@ -1114,16 +1114,19 @@ body {
   white-space: nowrap;
   line-height: 1.3;
 }
-/* "Last played" — standard tile label, top-left, over the record art.
-   White + soft shadow keeps it legible on any album cover (same
-   treatment as the label on the Airbnb photo tile). */
+/* "Last played" — top-left over the record art. Typeset exactly like
+   the artist line (11px / 500 / 0.02em, normal case), in white. */
 .vinyl__label {
   position: absolute;
   top: 14px;
   left: 14px;
   z-index: 3;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  line-height: 1.3;
   color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   pointer-events: none;
 }
 .vinyl__hint {
