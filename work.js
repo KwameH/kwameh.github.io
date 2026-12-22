@@ -3,14 +3,23 @@
 (() => {
   const tile = document.querySelector(".tile--work");
   if (!tile) return;
-  const slides = [...tile.querySelectorAll(".work__slide")];
-  const n = slides.length;
+  const heads = [...tile.querySelectorAll(".work__head")];
+  const frames = [...tile.querySelectorAll(".work__frame")];
+  const dots = [...tile.querySelectorAll(".work__dot")];
+  const n = frames.length;
   let i = 0;
 
+  // Only the media track moves (via --work-i); the text and dots just
+  // swap their active state, so they cross-fade in place.
   const go = (next) => {
     i = ((next % n) + n) % n;
     tile.style.setProperty("--work-i", i);
-    slides.forEach((s, k) => s.setAttribute("aria-hidden", k === i ? "false" : "true"));
+    heads.forEach((h, k) => {
+      h.classList.toggle("is-active", k === i);
+      h.setAttribute("aria-hidden", k === i ? "false" : "true");
+    });
+    frames.forEach((f, k) => f.setAttribute("aria-hidden", k === i ? "false" : "true"));
+    dots.forEach((d, k) => d.classList.toggle("is-active", k === i));
   };
 
   // Pointer drag / touch swipe.
@@ -49,9 +58,7 @@
   // Dot clicks (only fires when the press wasn't a drag).
   tile.addEventListener("click", (e) => {
     const dot = e.target.closest(".work__dot");
-    if (!dot) return;
-    const dots = [...dot.parentElement.children];
-    go(dots.indexOf(dot));
+    if (dot) go(dots.indexOf(dot));
   });
 
   // Keyboard.

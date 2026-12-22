@@ -493,7 +493,9 @@ body {
    The track slides by translateX(-index * 100%); work.js sets --work-i. */
 .tile--work {
   padding: 0;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
@@ -503,28 +505,25 @@ body {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
-.work__viewport {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  touch-action: pan-y; /* vertical scroll still works; we own horizontal */
-}
-.work__track {
-  display: flex;
-  height: 100%;
-  transform: translateX(calc(var(--work-i, 0) * -100% + var(--work-drag, 0px)));
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.tile--work.is-dragging .work__track { transition: none; }
-.work__slide {
-  flex: 0 0 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+
+/* Text: every role's head sits in the same grid cell (so the block is
+   as tall as the tallest one and nothing jumps), and only the active
+   one is visible. Switching roles cross-fades in place. */
+.work__heads {
+  display: grid;
+  padding: 18px 18px 12px;
 }
 .work__head {
-  padding: 18px 18px 12px;
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+.work__head.is-active {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.08s; /* old text fades out a beat before new fades in */
 }
 .work__role {
   margin: 0;
@@ -549,16 +548,37 @@ body {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Media window: fixed box with rounded top corners, flush to the tile's
+   sides and bottom. Only the frames inside it slide. */
 .work__media {
   position: relative;
   flex: 1;
   min-height: 90px;
-  margin: 0;                /* full-bleed to the sides and bottom */
   border-radius: 18px 18px 0 0;
   background: #e4e2df;      /* flat placeholder until photos land */
   overflow: hidden;
+  isolation: isolate;       /* keeps the rounded clip on Safari during transforms */
 }
 [data-theme="dark"] .work__media { background: var(--image-placeholder); }
+.work__viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: pan-y; /* vertical scroll still works; we own horizontal */
+}
+.work__track {
+  display: flex;
+  height: 100%;
+  transform: translateX(calc(var(--work-i, 0) * -100% + var(--work-drag, 0px)));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tile--work.is-dragging .work__track { transition: none; }
+.work__frame {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+}
 .work__img {
   position: absolute;
   inset: 0;
@@ -574,7 +594,7 @@ body {
   transform: translateX(-50%);
   display: flex;
   gap: 5px;
-  z-index: 1;
+  z-index: 2;
 }
 .work__dot {
   width: 6px;
@@ -583,6 +603,7 @@ body {
   background: rgba(255, 255, 255, 0.55);
   box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15);
   cursor: pointer;
+  transition: background 0.2s ease;
 }
 .work__dot.is-active { background: #fff; }
 .work__tags {
@@ -602,7 +623,6 @@ body {
   padding: 6px 10px;
   border-radius: 999px;
   color: #fff;
-  background: rgba(255, 255, 255, 0.22);
   border: 1px solid rgba(255, 255, 255, 0.35);
   backdrop-filter: blur(10px) saturate(1.4);
   -webkit-backdrop-filter: blur(10px) saturate(1.4);
@@ -611,7 +631,7 @@ body {
   background-color: rgba(0, 0, 0, 0.18);
 }
 @media (prefers-reduced-motion: reduce) {
-  .work__track { transition: none; }
+  .work__track, .work__head { transition: none; }
 }
 @media (max-width: 640px) {
   .tile--work { min-height: 340px; }
